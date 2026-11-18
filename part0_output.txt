@@ -1,0 +1,25 @@
+Part 0  k=100  tau=0.1  eps=0.2  delta=0.05  m*=ceil(ln(3/delta)/eps)=21  runs=1000
+
+Curve                  quasi-conc.  broad V      m=5     m=10     m=21     m=40
+-------------------------------------------------------------------------------
+Flat                          True    False    0.000    0.000    0.000    0.000
+Primacy                       True    False    0.000    0.000    0.000    0.000
+Recency                       True    False    0.000    0.000    0.000    0.000
+Hump                          True    False    0.000    0.000    0.000    0.000
+Broad V                      False     True    0.533    0.918    0.992    1.000
+Narrow V                     False    False    0.046    0.081    0.170    0.328
+Jagged flat                  False    False    0.312    0.824    0.999    1.000
+Mixture: instance A           True    False    0.000    0.000    0.000    0.000
+Mixture: instance B           True    False    0.000    0.000    0.000    0.000
+Mixture: average             False     True    0.621    0.934    0.999    1.000
+
+Narrow V, theory at m=21: P(slot 50 sampled) = 1-(1-1/k)^m = 0.190
+Jagged flat: range = 0.199, median |h(i+1)-h(i)| = 0.060
+Mixture average has a (0.3, 0.3)-broad V: True
+
+Checks
+  [PASS] one-sided: Flat/Primacy/Recency/Hump never reject at any m
+  [PASS] Broad V rejects >= 0.95 at m=21
+  [PASS] Narrow V near 0.19 at m=21
+  [PASS] Mixture instances never reject
+  [PASS] Mixture average has a broad V
