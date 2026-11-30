@@ -11,7 +11,7 @@ An averaged accuracy curve cannot answer this: a mixture of inputs that only fav
 | | |
 |---|---|
 | **Instance** `q` | One long context of `k` items (key–value lines with filler), exactly one of which (the gold item) answers the question at the end. |
-| **Object** | The position curve `h_q : [k] → [0,1]`, `h_q(i) = p_M(a_q \| x_i(q))`: the model's probability of the correct answer when the gold item is moved to slot `i` (other items keep their relative order). |
+| **Object** | The position curve `h_q : [k] → [0,1]`: the model's probability of answering with the gold value when the gold item is moved to slot `i` (other items keep their relative order). Summed over answer formats (plain, bold, colon, quotes; see Setup). |
 | **Query** | One forward pass over the whole context, returning `h_q(i)` exactly (logit access). |
 | **Property P** | `h` is quasi-concave: weakly rises, then weakly falls. Contains flat, primacy (decreasing), recency (increasing) and hump curves; excludes exactly a dip. |
 | **Witness** | A V-triple: slots `i < j < l` with `h(j) ≤ min{h(i), h(l)} − τ`. `h` is quasi-concave iff it has no V-triple (Ex. 1). |
@@ -38,8 +38,12 @@ An averaged accuracy curve cannot answer this: a mixture of inputs that only fav
 ## Setup
 
 - **Task:** synthetic key–value retrieval. Keys are distinct random 6-digit numbers; values are common nouns, each a single token (with leading space) for the tokenizer; each slot holds `Key 483920: lantern` plus neutral filler. The assistant turn starts with `The value is`, so the next token is the answer.
-- **Model:** Qwen3-1.7B via `mlx-lm` (32,768-token window, full-vocabulary logits), `enable_thinking=False`. The Week 4 `next_token_probs` is changed to feed the prompt in ~2k-token chunks through a prompt cache and keep only the last position's logits.
-- **Slots vs. length:** `k = 100` is fixed; context length is controlled only by the amount of filler per slot.
+- **Models (Part 1 runs both):**
+  - **Qwen3-1.7B** via `mlx-lm` (32,768-token window, exact full-vocabulary logits), `enable_thinking=False`. The prompt is fed in 2,048-token chunks through `model.model` (no vocabulary projection) into a prompt cache; no chunk builds a tokens × vocabulary logits matrix. The last hidden state is projected onto the vocabulary in **float32**: the bf16 head quantizes logits to steps of 0.25 at their typical magnitude, so `h` moved in visible steps (0.731, 0.777, 0.817 = sigmoid of multiples of 0.25 in the first quick run), which would masquerade as jitter.
+  - **gemma3:4b** via Ollama (128k window, **top-20 log-probabilities only**), `raw` prompt in Gemma's chat format, `num_ctx` set explicitly. If the gold token is not in the top 20, `h` is recorded as 0 and the true value is at most the smallest returned probability (≤ 1/20 = 0.05); the fraction of such queries is reported.
+- **Slots vs. length:** `k = 100` is fixed; context length is controlled only by the average number of filler sentences per slot (fractional: each slot gets ⌊n⌋ or ⌈n⌉), calibrated per model to hit each target length.
+- **Answer formats:** after `The value is`, Qwen3 writes the value in markdown bold (`The value is **lantern**`): its first token is ` **`, so `P(" lantern")` alone is ≈ 0 at every slot (first quick run). gemma3:4b usually answers plainly but sometimes opens with a colon (`The value is: window`); counting only the plain token gave `h = 0.09` at one slot where the answer was right, which is a fake dip. So `h` sums the exact probability of the value over answer paths: `h(state) = P(value | state) + Σ_w P(w | state) · h(state + w)` for wrappers `w ∈ {" **", ' "', " `", " *", ":"}`, up to two wrappers deep (e.g. `: **lantern**`). After the prompt or a colon the value has a leading space; after an opening mark it does not. Qwen: each path is a few one-token steps on the same KV cache, trimmed back afterwards (paths with probability < 1e-4 are skipped). gemma: one extra Ollama call per wrapper with probability ≥ 0.01. The per-path terms are stored per query (`h_parts`).
+- **Single-token values:** Qwen filters nouns with its tokenizer; for gemma (no tokenizer through Ollama) each noun is probed once ("Repeat this word") and kept only if the model's top next token is exactly `' <noun>'`.
 
 ### Parameters
 
@@ -60,7 +64,7 @@ Validate the tester offline, gate the setup, then ask the questions.
 | Part | Question | What we do | Output | Tier | Status |
 |---|---|---|---|---|---|
 | **0** | Is the tester correct? | Run the tester on 8 planted curves, 1,000 runs each, at `m = 5, 10, 21, 40`. No model. | Rejection-rate table | Core | ✅ done |
-| **1** | Can we trust a single query? | Four gates (below). | Time/query per length, mean `h` per length, jitter, chosen `τ` | Core | ⬜ |
+| **1** | Can we trust a single query? | Four gates (below), for Qwen and gemma. | Time/query per length, mean `h` per length, jitter, chosen `τ` | Core | 🟡 code ready, to run |
 | **2** | How often does a single input have a dip? | Tester on `N = 40` fresh instances at one length (8k). | Rejection rate + 95% Wilson interval; three witness triples | Core | ⬜ |
 | **3** | Individual inputs or only the average? | Same `N` instances, fixed grid `{1, 10, …, 100}`; average with error bars. | Cell of the 2×2 table below | Core | ⬜ |
 | **4** | Is position the right variable? | 10 instances × 5 gold positions × 5 swaps of two random distractors (never the gold item). | Median `\|Δh\|`, fraction with `\|Δh\| ≥ τ/2` | Full | ⬜ |
@@ -81,14 +85,18 @@ Validate the tester offline, gate the setup, then ask the questions.
 | Mixture, each instance | 0 | 0 | 0 | 0 | never rejects |
 | Mixture, average | 0.621 | 0.934 | 0.999 | 1.000 | has a broad V: the averaging trap |
 
-Jagged flat has range 0.199 but median neighbour difference only 0.060, so `τ = 3 × median = 0.18` would still leave V-triples. In Part 1 we also run the tester on the fully queried gate curves and require a near-zero rejection rate before fixing `τ`.
+Jagged flat has range 0.199 but median neighbour difference only 0.060, so `τ = 3 × median = 0.18` would still leave V-triples. Part 1 therefore adds a direct jitter check (below).
 
 ### Part 1 — gates (must pass before any rejection counts)
 
-1. **Truncation** — assert the number of tokens fed equals the tokenized prompt length (silent truncation can fake a dip).
-2. **Floor / ceiling** — find lengths where the mean of `h` over slots is roughly 0.2–0.8; adjust filler or key similarity otherwise.
-3. **Jitter** — on 3 instances, query all 100 slots; set `τ ≥ 3 × median |h(i+1) − h(i)|`, check it against the noise range, and report it.
-4. **Determinism** — run the same query twice; any difference must be far below `τ`.
+1. **Truncation** — Qwen: assert on every query that the number of tokens fed equals the tokenized prompt length and is below the window. gemma: a cold call (unique first line, so nothing comes from Ollama's cache) at each length; `prompt_eval_count` must be < 95% of `num_ctx`, and tokens per character must stay constant across lengths (truncation caps the count).
+2. **Floor / ceiling** — 3 instances × 11 grid slots per length; the mean of `h` must be in [0.2, 0.8]. Adjust filler or key similarity (`key_shared_digits`) otherwise. Also records seconds per query.
+3. **Jitter** — 3 instances × all 100 slots at one length (8k if it passes gate 2). `τ = max(0.1, 3 × median |h(i+1) − h(i)|)`. Check: smooth each curve with a 9-slot rolling median, put the residual on a flat line, and run the tester 1,000 times on that flat-but-jagged curve; it must reject ≤ 5% of the time. This isolates jaggedness from a real dip, which the smoothing removes. If it fails, the smallest safe `τ` is reported (rerun with `--tau`).
+4. **Determinism** — 6 queries run twice without the cache; max difference must be ≤ `τ/100`. Qwen is bitwise identical. gemma through Ollama was not: a query repeated with Ollama's prompt cache warm differed from the cold one by 0.024 in `h`, because reusing a cached prefix changes how the prompt is split into batches. The gemma oracle therefore sends a tiny unrelated request before every query (`cold=True`), so nothing is reused and every query is computed the same way.
+
+Every query also records the model's greedy answer text (`answer`), and gate 2 reports the fraction of wrong answers, so a low `h` can be told apart from a scoring problem.
+
+The 300 full curves from gate 3 are saved in `results.json` and can be reused in Part 6.
 
 ### Part 3 — reading the result
 
@@ -115,11 +123,12 @@ Jagged flat has range 0.199 but median neighbour difference only 0.060, so `τ =
 ```
 tester.py        tester, exact checks (has_broad_v, is_quasi_concave)   [done]
 curves.py        planted curves for Part 0                               [done]
-walkthrough.py   one function per part: part0() ... part6()             [part0 done]
+walkthrough.py   one function per part: part0() ... part6()             [part0, part1 done]
 results.json     every number in the report
 part0_output.txt printed output of Part 0
-task.py          instance generator, move-gold, prompt builder          [planned]
-oracle.py        chunked logit oracle with prompt cache + disk cache    [planned]
+task.py          instance generator, move-gold, user prompt, noun list  [done]
+oracle.py        Qwen (mlx-lm) and gemma (Ollama) oracles, disk cache   [done]
+cache/           every model query, so nothing is computed twice        [git-ignored]
 ```
 
 The tester only calls `h_fn(i)`. Part 0 passes a planted array; from Part 2 on, `h_fn` runs the model. The tester code is identical in both, so Part 0 validates exactly the code used in the experiments.
@@ -127,10 +136,19 @@ The tester only calls `h_fn(i)`. Part 0 passes a planted array; from Part 2 on, 
 ## Running
 
 ```bash
-python3 walkthrough.py      # runs Part 0, prints the table, writes results.json
+python3 walkthrough.py part0                          # planted curves, < 1 s
+
+# Part 1, Qwen3-1.7B (Apple Silicon)
+pip install -r requirements.txt                       # numpy, requests, mlx-lm
+python3 walkthrough.py part1 --backend qwen --quick   # smoke test first
+python3 walkthrough.py part1 --backend qwen
+
+# Part 1, gemma3:4b (Ollama >= 0.12.11 running, `ollama pull gemma3:4b`)
+python3 walkthrough.py part1 --backend gemma --quick
+python3 walkthrough.py part1 --backend gemma
 ```
 
-Requires Python 3 and NumPy.
+Options: `--lengths 2000 4000 8000 16000`, `--jitter-length 8000`, `--tau 0.15`, `--key-shared-digits 3` (all keys share their first 3 digits: harder, for when `h` is near 1; results go under `part1_ksd3`), `--model <repo or Ollama tag>`, `--num-ctx <n>` (gemma). `--backend fake` runs the whole pipeline on a synthetic curve with no model. Results go to `results.json` under `part1` (or `part1_quick`), keyed by backend.
 
 ## Report must state
 

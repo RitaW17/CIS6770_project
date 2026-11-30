@@ -1,0 +1,3 @@
+numpy
+requests          # gemma via Ollama
+mlx-lm>=0.24      # Qwen3 via MLX (Apple Silicon only)
