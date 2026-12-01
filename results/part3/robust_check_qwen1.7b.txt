@@ -1,0 +1,41 @@
+== Robust binned tester: planted curves with 0/1 h (n=351, B=10, R=50, tau=0.15, 500 instances each) ==
+
+quasi-concave (should accept)
+  flat 0.95                          plain  0.78   robust  0.02
+  flat 0.80                          plain  0.98   robust  0.05
+  flat 0.60                          plain  0.98   robust  0.10
+  flat 0.40                          plain  0.99   robust  0.09
+  primacy 0.95 -> 0.50               plain  0.91   robust  0.04
+  recency 0.50 -> 0.95               plain  0.90   robust  0.03
+  hump 0.5 / 0.9 / 0.5               plain  0.68   robust  0.02
+
+broad V, width 0.3, base 0.9 (should reject)
+  depth 0.15                         plain  1.00   robust  0.38
+  depth 0.2                          plain  1.00   robust  0.60
+  depth 0.3                          plain  1.00   robust  0.89
+  depth 0.45                         plain  1.00   robust  0.99
+  depth 0.6                          plain  1.00   robust  1.00
+
+V of depth 0.3, base 0.9, varying width
+  width 0.05                         plain  0.97   robust  0.14
+  width 0.1                          plain  1.00   robust  0.41
+  width 0.2                          plain  1.00   robust  0.91
+  width 0.3                          plain  1.00   robust  0.87
+  width 0.5                          plain  1.00   robust  0.90
+
+smooth U like the measured averages
+  0.85 -> 0.45 -> 0.85               plain  1.00   robust  0.75
+  0.70 -> 0.20 -> 0.70               plain  1.00   robust  0.88
+  0.90 -> 0.75 -> 0.90 (shallow)     plain  1.00   robust  0.23
+
+== Real Part 2 data, h shuffled over the queried positions within each instance ==
+ fill     n per block  observed  shuffled         p  matches saved
+ 0.03    83       8.3    7/10     5.5/10     0.2604  10/10
+ 0.06   172      17.2    6/10     1.9/10     0.0023  10/10
+ 0.12   351      35.1   33/40     2.8/40     < 5e-5  40/40
+ 0.25   738      73.8    8/10     0.2/10     < 5e-5  10/10
+
+Reading: a length counts as evidence of lost-in-the-middle only when the observed robust
+rejections clearly exceed the shuffled count; with few records per block a few wrong answers
+already make a block dip, so the shuffled count is high.
+saved to /sessions/rcw-01hmklatr1apwzzfcxlsbmlf/mnt/CIS6770_project/results/part3/robust_check_local_qwen3-1.7b.json
