@@ -34,7 +34,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import numpy as np
 
-from analysis import robust_v, wilson
+from analysis import part2_path, robust_v, wilson
 from binned_tester import block_stats, binned_decision, samples_per_block
 from oracle import LiteLLMOracle
 from paths import save_results
@@ -95,6 +95,9 @@ def main():
                          "fill-0.99 instance 1, which had the deepest dip)")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--no-gate4", action="store_true")
+    ap.add_argument("--exhaustive", action="store_true",
+                    help="query EVERY position (no sampling): exact block means, SE 0, exact decision")
+    ap.add_argument("--tag", default="", help="suffix of the results file name, e.g. exact")
     args = ap.parse_args()
 
     oracle = LiteLLMOracle(args.model)
@@ -110,9 +113,13 @@ def main():
     print(f"(Hoeffding R for a guaranteed tester at this tau: {samples_per_block(args.tau, B, args.delta)} per block; "
           f"we use R={R} and check the measured block SE instead)", flush=True)
 
-    tag = f"part2_{args.model.replace('/', '_')}_fill{args.fill}" + ("_seeds" + "-".join(map(str, args.seeds)) if args.seeds else "") + ".json"
+    if args.exhaustive:
+        R = n // B
+        print(f"exhaustive: every one of the {n} positions is queried; block means are exact", flush=True)
+    tag = part2_path(args.model, args.fill, args.seeds, args.tag).name
     out = {"model": args.model, "window": args.window, "fill": args.fill, "n_records": n,
-           "keys": args.keys, "blocks": B, "per_block": R, "tau": args.tau, "instances": []}
+           "keys": args.keys, "blocks": B, "per_block": R, "tau": args.tau,
+           "exhaustive": args.exhaustive, "instances": []}
 
     for j in range(args.instances):
         t0 = time.time()
@@ -123,10 +130,13 @@ def main():
             out["gate4_max_abs_diff"] = gate4(oracle, inst, n)
             print(f"  Gate 4 at fill {args.fill}: max |diff| over 5 repeated queries = "
                   f"{out['gate4_max_abs_diff']:.3g}", flush=True)
-        pos = block_positions(n, B, R, inst["seed"])
+        pos = list(range(1, n + 1)) if args.exhaustive else block_positions(n, B, R, inst["seed"])
         recs = query_all(oracle, inst, pos, args.workers, f"instance {j + 1}/{args.instances}")
         h = np.array([r["h"] for r in recs])
         bs = block_stats(pos, h, n, B)
+        if args.exhaustive:                  # every position seen: the block means are exact
+            for b in bs:
+                b["se"] = 0.0
         means = [b["mean"] for b in bs]
         max_se = float(np.nanmax([b["se"] for b in bs]))
         dec, wit = binned_decision(means, args.tau)

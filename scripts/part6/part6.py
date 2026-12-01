@@ -27,7 +27,7 @@ import json
 
 import numpy as np
 
-from analysis import load_json, part2_path
+from analysis import load_json, part2_path, suffix
 from binned_tester import block_of, binned_decision, samples_per_block
 from paths import RESULTS, save_results
 from tester import find_v_triple, sample_size
@@ -38,10 +38,12 @@ def main():
     ap.add_argument("--model", default="parcc/Qwen")
     ap.add_argument("--fill", type=float, default=0.99)
     ap.add_argument("--reps", type=int, default=300)
+    ap.add_argument("--tag", default="", help="read the Part 2 file with this tag (e.g. exact)")
     args = ap.parse_args()
 
-    d = load_json(part2_path(args.model, args.fill))
-    extra = sorted((RESULTS / "part2").glob(f"part2_{args.model.replace('/', '_')}_fill{args.fill}_seeds*.json"))
+    d = load_json(part2_path(args.model, args.fill, tag=args.tag))
+    extra = [] if args.tag else sorted(
+        (RESULTS / "part2").glob(f"part2_{args.model.replace('/', '_')}_fill{args.fill}_seeds*.json"))
     I = list(d["instances"])
     for f in extra:
         I += [{**i, "source": f.name} for i in json.loads(f.read_text())["instances"]]
@@ -106,7 +108,7 @@ def main():
                   + f"  -> {x['binned_decision']}")
             print(f"  {'':>{len(str(i['seed'])) + 6}}random " + " ".join(f"{v:.2f}" for v in i["block_means"])
                   + f"  -> {i['decision']}")
-    path = save_results("part6", out, name=f"part6_{args.model.replace('/', '_')}_fill{args.fill}.json")
+    path = save_results("part6", out, name=f"part6_{args.model.replace('/', '_')}_fill{args.fill}{suffix(args.tag)}.json")
     print(f"\nsaved to {path}")
 
 

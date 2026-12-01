@@ -1,0 +1,16 @@
+loading Qwen/Qwen3-1.7B on NVIDIA A100-SXM4-80GB in torch.bfloat16
+== Part 4: local/qwen3-1.7b, fill 0.12 (351 records), 5 instances x 5 depths x (5 far + 2 near swaps), tau=0.15 ==
+  seed 209000 ('edition'): base h 0.75 0.00 0.00 0.97 1.00; median |dh| far 0.000, near 0.000, position 0.000
+  seed 9001 ('hiding'): base h 1.00 0.87 1.00 1.00 1.00; median |dh| far 0.000, near 0.001, position 0.000
+  seed 109002 ('cognitive'): base h 0.94 0.26 0.00 0.97 0.99; median |dh| far 0.025, near 0.050, position 0.005
+  seed 9003 ('superclass'): base h 0.96 0.77 0.00 0.00 1.00; median |dh| far 0.001, near 0.010, position 0.000
+  seed 109004 ('segmentation'): base h 1.00 0.31 0.00 0.00 0.98; median |dh| far 0.005, near 0.273, position 0.287
+
+                           n  median |dh|  frac >= tau/2  flips 0.5
+             far swaps   125        0.002           0.11       0.00
+            near swaps    50        0.024           0.34       0.18
+ position (same block)  1286        0.000           0.33           
+
+Reading: if near swaps move h about as much as moving the gold record within its block,
+h depends on the gold record's local context, and depth explains only the block averages.
+saved to /content/CIS6770_project/results/part4/part4_local_qwen3-1.7b_fill0.12.json

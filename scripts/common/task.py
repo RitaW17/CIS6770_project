@@ -170,10 +170,14 @@ def near_keys(gold):
     return sorted(out)
 
 
-def make_dense_instance(n, values, seed, keys="random"):
+def make_dense_instance(n, values, seed, keys="random", near=0, fmt="key"):
     """n records, no filler. keys="similar" puts every near-miss of the gold key
     (one or two digits changed, or a neighbour swap; about 1,300 keys) among the
-    distractors, the rest random."""
+    distractors, the rest random. With keys="random", near=N puts N such near-miss keys
+    at random positions among random keys, closest first (one digit changed or a
+    neighbour swap, about 59 keys; random keys contain about one of these). fmt="compact" writes "570241: avid" instead
+    of "Key 570241: avid." (build_dense_prompt). near=0, fmt="key" give exactly the
+    instances of earlier runs."""
     rng = random.Random(seed)
     gold_key = str(rng.randrange(100000, 1000000))
     unique = len(values) >= n
@@ -192,6 +196,15 @@ def make_dense_instance(n, values, seed, keys="random"):
         taken.update(dkeys)
     elif keys != "random":
         raise ValueError(f"keys must be 'random' or 'similar', not {keys!r}")
+    elif near:                       # near-miss keys among the random ones, closest first:
+        close = near_keys(gold_key)  # one digit changed or a neighbour swap (about 59),
+        one = [k for k in close if sum(a != b for a, b in zip(k, gold_key)) == 1
+               or sorted(k) == sorted(gold_key)]
+        two = [k for k in close if k not in set(one)]  # then two digits changed
+        rng.shuffle(one)
+        rng.shuffle(two)
+        dkeys = (one + two)[:near]
+        taken.update(dkeys)
     while len(dkeys) < n - 1:
         kk = str(rng.randrange(100000, 1000000))
         if kk not in taken:
@@ -203,7 +216,7 @@ def make_dense_instance(n, values, seed, keys="random"):
     else:
         distractors = [(int(kk), rng.choice(pool)) for kk in dkeys]
     return {"n": n, "seed": seed, "keys": keys, "gold": (int(gold_key), gold_val),
-            "distractors": distractors, "unique_values": unique}
+            "distractors": distractors, "unique_values": unique, "near": near, "fmt": fmt}
 
 
 def dense_order(inst, pos):
@@ -214,8 +227,13 @@ def dense_order(inst, pos):
 
 def build_dense_prompt(inst, pos):
     """User message with the gold record at 1-based position `pos` of n."""
-    lines = [f"Key {k}: {v}." for k, v in dense_order(inst, pos)]
-    return ("Below is a list of records. Each record is a key and its value.\n\n" +
-            "\n".join(lines) +
-            f"\n\nQuestion: what is the value of Key {inst['gold'][0]}? "
+    if inst.get("fmt", "key") == "compact":     # about 9 tokens per record instead of 12
+        lines = [f"{k}: {v}" for k, v in dense_order(inst, pos)]
+        head = "Below is a list of entries. Each line is a key, a colon, and its value.\n\n"
+        ask = f"\n\nQuestion: what is the value of key {inst['gold'][0]}? "
+    else:
+        lines = [f"Key {k}: {v}." for k, v in dense_order(inst, pos)]
+        head = "Below is a list of records. Each record is a key and its value.\n\n"
+        ask = f"\n\nQuestion: what is the value of Key {inst['gold'][0]}? "
+    return (head + "\n".join(lines) + ask +
             "Reply with only that one word, in plain text with no quotes or formatting.")

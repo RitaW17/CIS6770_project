@@ -23,7 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
 import argparse
 from collections import Counter
 
-from analysis import block_curve_summary, load_json, part2_path, wilson
+from analysis import block_curve_summary, load_json, part2_path, suffix, wilson
 from paths import RESULTS, save_results
 
 
@@ -75,11 +75,12 @@ def main():
     ap.add_argument("--fill", type=float, default=0.99)
     ap.add_argument("--seeds", type=int, nargs="+", help="read the Part 2 file run with these --seeds")
     ap.add_argument("--z", type=float, default=2.0)
+    ap.add_argument("--tag", default="", help="read the Part 2 file with this tag (e.g. exact)")
     args = ap.parse_args()
 
-    d = load_json(part2_path(args.model, args.fill, args.seeds))
+    d = load_json(part2_path(args.model, args.fill, args.seeds, args.tag))
     out = report(d, args.z)
-    tag = f"part3_{args.model.replace('/', '_')}_fill{args.fill}"
+    tag = f"part3_{args.model.replace('/', '_')}_fill{args.fill}" + suffix(args.tag)
     path = save_results("part3", out, name=tag + ".json")
     csv = RESULTS / "part3" / f"{tag}_blocks.csv"
     with open(csv, "w") as f:

@@ -28,10 +28,13 @@ from part3 import report
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="parcc/Qwen")
+    ap.add_argument("--tag", default="", help="use only the Part 2 files with this tag (e.g. exact)")
     args = ap.parse_args()
 
-    files = sorted((RESULTS / "part2").glob(f"part2_{args.model.replace('/', '_')}_fill*.json"))
-    files = [f for f in files if "_seeds" not in f.name]
+    import re
+    pat = re.compile(rf"part2_{re.escape(args.model.replace('/', '_'))}_fill[0-9.]+"
+                     + (rf"_{re.escape(args.tag)}" if args.tag else "") + r"\.json$")
+    files = sorted(f for f in (RESULTS / "part2").glob("part2_*.json") if pat.fullmatch(f.name))
     if not files:
         raise SystemExit("no Part 2 files for this model")
     rows = []
@@ -60,7 +63,7 @@ def main():
     for r in rows:
         print(f"  fill {r['fill']:.2f}: {r['cell']}")
     path = save_results("part5", {"model": args.model, "lengths": rows},
-                        name=f"part5_{args.model.replace('/', '_')}.json")
+                        name=f"part5_{args.model.replace('/', '_')}{'_' + args.tag if args.tag else ''}.json")
     print(f"saved to {path}")
 
 

@@ -52,11 +52,17 @@ def classify(means, tau):
     return "hump"
 
 
-def part2_path(model, fill, seeds=None):
-    tag = f"part2_{model.replace('/', '_')}_fill{fill}"
+def part2_path(model, fill, seeds=None, tag=""):
+    name = f"part2_{model.replace('/', '_')}_fill{fill}"
     if seeds:
-        tag += "_seeds" + "-".join(map(str, seeds))
-    return RESULTS / "part2" / f"{tag}.json"
+        name += "_seeds" + "-".join(map(str, seeds))
+    if tag:
+        name += "_" + tag
+    return RESULTS / "part2" / f"{name}.json"
+
+
+def suffix(tag):
+    return f"_{tag}" if tag else ""
 
 
 def load_json(path):

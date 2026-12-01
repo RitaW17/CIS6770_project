@@ -1,0 +1,16 @@
+parcc/Qwen: 23716 single-token values; 9.01 tokens per record, 68 overhead; keys=random, near=50, format=compact; 2 instances x 100 depths per length; B=10, tau=0.15
+  fill 0.99: instance 1/2 done (468s), mean h 0.16, wrong 69
+  fill 0.99: instance 2/2 done (935s), mean h 0.29, wrong 48
+
+== Part 1 (dense, keys=random, near=50, format=compact): parcc/Qwen ==
+ fill  records   tokens   s/q  G1  mean h  G2  wrong    max SE  tau min  G3   binned  pt rej
+ 0.99    28812   259445  19.6  ok    0.23  ok    117     0.125     0.38  NO       RR    0.99
+      instance 1: block means 0.40 0.00 0.12 0.09 0.40 0.15 0.20 0.16 0.05 0.04
+      instance 2: block means 0.81 0.29 0.19 0.15 0.35 0.27 0.30 0.36 0.19 0.01
+Gate 4 determinism: max |diff| over 5 repeated queries = 0
+binned: one letter per instance, R = binned tester rejects (V of margin tau/2 in the block means), a = accepts.
+pt rej = single-position tester (m=21, tau=0.1) reject rate, for comparison. max SE = largest standard error of a block mean (median over instances); tau min = 3 x max SE.
+
+wrong answers: 117; the record the model named shares a key prefix of length >= 3 with the gold key in 46 of 102
+
+saved to /Users/arjianma/Desktop/CIS6770_project/results/part1/part1_parcc_Qwen_random_pilot.json

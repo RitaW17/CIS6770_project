@@ -1,0 +1,17 @@
+parcc/Qwen: k=100, 171 filler sentences per slot (aiming at ~196000 tokens), keys=similar
+
+prompt tokens: 193658-193658   (305s, median 12.7s per query)
+mean h = 0.923   wrong (gold not top token) = 1/100   not in top 20 = 0
+10-slot means: 0.89 0.95 0.94 0.94 0.94 0.93 0.94 0.91 0.89 0.91
+h by slot:
+  0.95 0.23 0.97 0.97 0.97 0.99 0.98 0.92 0.95 0.96 0.97 0.97 0.98 0.93 0.96 0.96 0.97 0.96 0.92 0.93
+  0.94 0.97 0.95 0.90 0.95 0.99 0.91 0.99 0.91 0.85 0.97 0.97 0.97 0.94 0.97 0.83 0.95 0.94 0.92 0.91
+  0.95 0.95 0.98 0.97 0.86 0.91 0.93 0.98 0.96 0.91 0.95 0.91 0.97 0.96 0.96 0.87 0.89 0.87 0.95 0.96
+  0.94 0.96 0.96 0.96 0.94 0.85 0.96 0.98 0.91 0.93 0.79 0.94 0.91 0.98 0.92 0.97 0.93 0.87 0.85 0.93
+  0.94 0.85 0.84 0.89 0.80 0.91 0.92 0.89 0.93 0.93 0.97 0.95 0.94 0.90 0.97 0.86 0.95 0.88 0.82 0.87
+broad V: (eps .2, tau .1) False   (eps .1, tau .1) False   (eps .2, tau .2) False
+tester (m=21, tau=0.1) reject rate on this curve: 0.82
+when wrong, the top token is:
+  slot   2: h=0.233  top1='river' p=0.49  value of slot 7 (+5)
+
+saved to /Users/arjianma/Desktop/CIS6770_project/results/part1/one_instance_parcc_Qwen_196000_similar.json

@@ -27,7 +27,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 
-from analysis import load_json, part2_path
+from analysis import load_json, part2_path, suffix
 from binned_tester import block_of
 from oracle import LiteLLMOracle
 from part1 import checked_instance
@@ -60,9 +60,10 @@ def main():
     ap.add_argument("--depths", type=int, default=5, help="P depths per instance")
     ap.add_argument("--swaps", type=int, default=5, help="S far swaps per depth")
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--tag", default="", help="read the Part 2 file with this tag (e.g. exact)")
     args = ap.parse_args()
 
-    d = load_json(part2_path(args.model, args.fill))
+    d = load_json(part2_path(args.model, args.fill, tag=args.tag))
     tau, n, B = d["tau"], d["n_records"], d["blocks"]
     oracle = LiteLLMOracle(args.model)
     values = value_tokens(args.model, oracle)
@@ -134,7 +135,7 @@ def main():
     out["summary"] = summary
     print("\nReading: if near swaps move h about as much as moving the gold record within its block,\n"
           "h depends on the gold record's local context, and depth explains only the block averages.")
-    path = save_results("part4", out, name=f"part4_{args.model.replace('/', '_')}_fill{args.fill}.json")
+    path = save_results("part4", out, name=f"part4_{args.model.replace('/', '_')}_fill{args.fill}{suffix(args.tag)}.json")
     print(f"saved to {path}")
 
 

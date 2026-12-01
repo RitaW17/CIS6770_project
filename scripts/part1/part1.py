@@ -43,10 +43,10 @@ from tester import tester, sample_size, has_broad_v
 from value_tokens import value_tokens
 
 
-def calibrate(oracle, values, seed):
+def calibrate(oracle, values, seed, **kw):
     sizes, toks = (200, 1000), []
     for n in sizes:
-        inst = make_dense_instance(n, values, seed)
+        inst = make_dense_instance(n, values, seed, **kw)
         _, pt, _, _ = oracle.next_token(build_dense_prompt(inst, 1))
         toks.append(pt)
     per = (toks[1] - toks[0]) / (sizes[1] - sizes[0])
@@ -64,14 +64,14 @@ def common_prefix(a, b):
 SKIP = 100000
 
 
-def checked_instance(oracle, n, values, seed, keys, tries=20):
+def checked_instance(oracle, n, values, seed, keys, tries=20, **kw):
     """The instance for `seed`, or for the next seed (seed+100000, seed+200000, ...; far
     from the other instances' seeds, so no two instances collide) whose gold value
     passes gold_check.gold_ok (an English word the model copies as one confident
     token). Returns (instance, skipped seeds with the reason)."""
     skipped = []
     for t in range(tries):
-        inst = make_dense_instance(n, values, seed + SKIP * t, keys=keys)
+        inst = make_dense_instance(n, values, seed + SKIP * t, keys=keys, **kw)
         ok, why = gold_ok(oracle, inst["gold"][1])
         if ok:
             return inst, skipped
@@ -113,19 +113,24 @@ def main():
     ap.add_argument("--tau", type=float, default=0.15)
     ap.add_argument("--seed", type=int, default=5000)
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--near", type=int, default=0, help="near-miss keys among the random ones")
+    ap.add_argument("--format", choices=["key", "compact"], default="key",
+                    help="record format: 'Key 570241: avid.' or '570241: avid'")
     ap.add_argument("--tag", default="", help="suffix of the results file name (e.g. sweep)")
     args = ap.parse_args()
 
     oracle = LiteLLMOracle(args.model)
     values = value_tokens(args.model, oracle)
-    per, overhead = calibrate(oracle, values, args.seed)
+    kw = {"near": args.near, "fmt": args.format}
+    per, overhead = calibrate(oracle, values, args.seed, **kw)
     print(f"{args.model}: {len(values)} single-token values; {per:.2f} tokens per record, "
-          f"{overhead:.0f} overhead; keys={args.keys}; {args.instances} instances x {args.grid} depths "
+          f"{overhead:.0f} overhead; keys={args.keys}, near={args.near}, format={args.format}; {args.instances} instances x {args.grid} depths "
           f"per length; B={args.blocks}, tau={args.tau}", flush=True)
 
     m_star = sample_size(0.2, 0.05)
     rng = np.random.default_rng(0)
-    out = {"model": args.model, "window": args.window, "keys": args.keys, "grid": args.grid,
+    out = {"model": args.model, "window": args.window, "keys": args.keys, "near": args.near,
+           "format": args.format, "grid": args.grid,
            "blocks": args.blocks, "tau": args.tau, "tokens_per_record": per, "fills": {}}
 
     for fi, fill in enumerate(args.fills):
@@ -135,7 +140,7 @@ def main():
         res = {"n_records": n, "instances": []}
         try:
             for j in range(args.instances):
-                inst, skipped = checked_instance(oracle, n, values, args.seed + 100 * fi + j, args.keys)
+                inst, skipped = checked_instance(oracle, n, values, args.seed + 100 * fi + j, args.keys, **kw)
                 if skipped:
                     print(f"  skipped seeds (unsuitable gold value): {skipped}", flush=True)
                 recs, wrong = run_instance(oracle, inst, grid, args.workers)
@@ -173,7 +178,7 @@ def main():
     if out["fills"] and "error" not in next(iter(out["fills"].values())):
         fill = args.fills[0]
         n = out["fills"][str(fill)]["n_records"]
-        inst, _ = checked_instance(oracle, n, values, args.seed, args.keys)
+        inst, _ = checked_instance(oracle, n, values, args.seed, args.keys, **kw)
         diffs = []
         for p in np.linspace(1, n, 5).astype(int):
             a = oracle.query(build_dense_prompt(inst, int(p)), inst["gold"][1], fresh=True)["h"]
@@ -182,7 +187,7 @@ def main():
         out["gate4_max_abs_diff"] = float(max(diffs))
 
     # ---------------- report ---------------- #
-    print(f"\n== Part 1 (dense, keys={args.keys}): {args.model} ==")
+    print(f"\n== Part 1 (dense, keys={args.keys}, near={args.near}, format={args.format}): {args.model} ==")
     print(f"{'fill':>5} {'records':>8} {'tokens':>8} {'s/q':>5} {'G1':>3} {'mean h':>7} {'G2':>3} "
           f"{'wrong':>6} {'max SE':>9} {'tau min':>8} {'G3':>3} {'binned':>8} {'pt rej':>7}")
     for fill, res in out["fills"].items():
