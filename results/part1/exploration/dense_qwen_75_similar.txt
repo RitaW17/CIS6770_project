@@ -1,0 +1,38 @@
+downloading tokenizer: https://huggingface.co/Qwen/Qwen3-8B/resolve/main/tokenizer.json
+23716 single-token values in the qwen3 vocabulary
+API spot check: the model copied 37/40 values as one top token
+parcc/Qwen: 23716 single-token values (tokens)
+calibration: 12.00 tokens per record, 64 overhead -> n = 16375 records for ~196608 tokens (75% of 262144)
+gold = Key 570241: avid   keys=similar   all values unique: True   querying 100 depths
+
+prompt tokens: 196604-196604  (308s, median 12.9s per query)
+mean h = 0.529   wrong = 16/100   not in top 20 = 6
+10-block means by depth (0-10%, ..., 90-100%):
+  0.93 0.85 0.68 0.53 0.51 0.35 0.40 0.30 0.37 0.37
+h by depth:
+  0.99 0.98 0.95 0.99 0.96 0.80 0.87 0.84 0.94 0.98 0.82 0.89 0.97 0.77 0.97 0.95 0.89 0.78 0.61 0.88
+  0.77 0.93 0.65 0.88 0.94 0.59 0.89 0.36 0.70 0.04 0.71 0.09 0.79 0.38 0.35 0.76 0.85 0.04 0.61 0.72
+  0.21 0.51 0.73 0.53 0.85 0.00 0.23 0.77 0.73 0.53 0.28 0.01 0.04 0.91 0.46 0.00 0.00 0.81 0.45 0.49
+  0.02 0.30 0.81 0.20 0.55 0.30 0.76 0.20 0.50 0.39 0.08 0.71 0.74 0.06 0.24 0.39 0.19 0.57 0.00 0.05
+  0.58 0.52 0.00 0.09 0.27 0.73 0.31 0.35 0.61 0.26 0.66 0.09 0.84 0.48 0.14 0.00 0.23 0.32 0.93 0.02
+broad V on the 100-point grid: (eps .2, tau .1) False   (eps .1, tau .1) False   (eps .2, tau .2) False
+tester (m=21, tau=0.1) on the grid curve: reject rate 1.00
+when wrong:
+  depth 0.29 (pos 4797): h=0.037  said 'enslaved' p=0.15; nearest copy +3915 records away (Key 570246), 1 copies
+  depth 0.31 (pos 5128): h=0.090  said 'fait' p=0.37; nearest copy +2276 records away (Key 570240), 1 copies
+  depth 0.46 (pos 7444): h=0.000  said 'des' p=0.04; nearest copy +492 records away (Key 493684), 1 copies
+  depth 0.52 (pos 8436): h=0.014  said 'fait' p=0.31; nearest copy -1033 records away (Key 570240), 1 copies
+  depth 0.53 (pos 8601): h=0.043  said '"' p=0.05; not a value in the context
+  depth 0.56 (pos 9098): h=0.000  said 'desn' p=0.09; nearest copy -907 records away (Key 470241), 1 copies
+  depth 0.57 (pos 9263): h=0.000  said 'fait' p=0.14; nearest copy -1860 records away (Key 570240), 1 copies
+  depth 0.61 (pos 9925): h=0.025  said 'fait' p=0.44; nearest copy -2522 records away (Key 570240), 1 copies
+  depth 0.74 (pos 12075): h=0.057  said 'fait' p=0.14; nearest copy -4672 records away (Key 570240), 1 copies
+  depth 0.79 (pos 12902): h=0.000  said 'fait' p=0.36; nearest copy -5499 records away (Key 570240), 1 copies
+  depth 0.80 (pos 13067): h=0.050  said 'fait' p=0.18; nearest copy -5664 records away (Key 570240), 1 copies
+  depth 0.83 (pos 13563): h=0.000  said 'fait' p=0.06; nearest copy -6160 records away (Key 570240), 1 copies
+  depth 0.84 (pos 13729): h=0.093  said 'deliveries' p=0.13; nearest copy +2064 records away (Key 570243), 1 copies
+  depth 0.95 (pos 15548): h=0.139  said 'deliveries' p=0.16; nearest copy +245 records away (Key 570243), 1 copies
+  depth 0.96 (pos 15713): h=0.000  said 'fait' p=0.14; nearest copy -8310 records away (Key 570240), 1 copies
+  depth 1.00 (pos 16375): h=0.024  said 'fait' p=0.07; nearest copy -8972 records away (Key 570240), 1 copies
+
+saved to /Users/arjianma/Desktop/CIS6770_project/results/part1/dense_parcc_Qwen_0.75_similar_tokens.json

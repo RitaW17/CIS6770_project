@@ -1,0 +1,132 @@
+{
+  "params": {
+    "k": 100,
+    "tau": 0.1,
+    "eps": 0.2,
+    "delta": 0.05,
+    "m_star": 21,
+    "budgets": [
+      5,
+      10,
+      21,
+      40
+    ],
+    "runs": 1000,
+    "seed": 0
+  },
+  "table": {
+    "Flat": {
+      "quasi_concave": true,
+      "broad_v": false,
+      "reject_rate": {
+        "5": 0.0,
+        "10": 0.0,
+        "21": 0.0,
+        "40": 0.0
+      }
+    },
+    "Primacy": {
+      "quasi_concave": true,
+      "broad_v": false,
+      "reject_rate": {
+        "5": 0.0,
+        "10": 0.0,
+        "21": 0.0,
+        "40": 0.0
+      }
+    },
+    "Recency": {
+      "quasi_concave": true,
+      "broad_v": false,
+      "reject_rate": {
+        "5": 0.0,
+        "10": 0.0,
+        "21": 0.0,
+        "40": 0.0
+      }
+    },
+    "Hump": {
+      "quasi_concave": true,
+      "broad_v": false,
+      "reject_rate": {
+        "5": 0.0,
+        "10": 0.0,
+        "21": 0.0,
+        "40": 0.0
+      }
+    },
+    "Broad V": {
+      "quasi_concave": false,
+      "broad_v": true,
+      "reject_rate": {
+        "5": 0.533,
+        "10": 0.918,
+        "21": 0.992,
+        "40": 1.0
+      }
+    },
+    "Narrow V": {
+      "quasi_concave": false,
+      "broad_v": false,
+      "reject_rate": {
+        "5": 0.046,
+        "10": 0.081,
+        "21": 0.17,
+        "40": 0.328
+      }
+    },
+    "Jagged flat": {
+      "quasi_concave": false,
+      "broad_v": false,
+      "reject_rate": {
+        "5": 0.312,
+        "10": 0.824,
+        "21": 0.999,
+        "40": 1.0
+      }
+    },
+    "Mixture: instance A": {
+      "quasi_concave": true,
+      "broad_v": false,
+      "reject_rate": {
+        "5": 0.0,
+        "10": 0.0,
+        "21": 0.0,
+        "40": 0.0
+      }
+    },
+    "Mixture: instance B": {
+      "quasi_concave": true,
+      "broad_v": false,
+      "reject_rate": {
+        "5": 0.0,
+        "10": 0.0,
+        "21": 0.0,
+        "40": 0.0
+      }
+    },
+    "Mixture: average": {
+      "quasi_concave": false,
+      "broad_v": true,
+      "reject_rate": {
+        "5": 0.621,
+        "10": 0.934,
+        "21": 0.999,
+        "40": 1.0
+      }
+    }
+  },
+  "narrow_v_theory": 0.19027213177874158,
+  "jagged_flat": {
+    "range": 0.19889428712381263,
+    "median_abs_neighbour_diff": 0.05960928030563162
+  },
+  "mixture_average_is_03_03_broad_v": true,
+  "checks": {
+    "one-sided: Flat/Primacy/Recency/Hump never reject at any m": true,
+    "Broad V rejects >= 0.95 at m=21": true,
+    "Narrow V near 0.19 at m=21": true,
+    "Mixture instances never reject": true,
+    "Mixture average has a broad V": true
+  }
+}

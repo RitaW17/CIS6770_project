@@ -1,0 +1,373 @@
+{
+  "available_models": [
+    "parcc/Qwen",
+    "openai/gpt-oss-20b",
+    "parcc/GLM",
+    "openai/gpt-oss-120b"
+  ],
+  "probes": [
+    {
+      "model": "parcc/Qwen",
+      "gold": "chimney",
+      "chat+prefill": {
+        "error": null,
+        "seconds": 0.39,
+        "text": " chimney",
+        "has_logprobs": true,
+        "n_top": 20,
+        "top5": [
+          [
+            " chimney",
+            0.884
+          ],
+          [
+            "\n\n",
+            0.0726
+          ],
+          [
+            "\n",
+            0.0208
+          ],
+          [
+            " **",
+            0.0105
+          ],
+          [
+            " `",
+            0.0032
+          ]
+        ],
+        "gold_p": 0.884,
+        "prompt_tokens": 275
+      },
+      "chat": {
+        "error": null,
+        "seconds": 0.28,
+        "text": "chim",
+        "has_logprobs": true,
+        "n_top": 20,
+        "top5": [
+          [
+            "chim",
+            0.9997
+          ],
+          [
+            " chimney",
+            0.0002
+          ],
+          [
+            "ch",
+            0.0001
+          ],
+          [
+            "The",
+            0.0
+          ],
+          [
+            "chin",
+            0.0
+          ]
+        ],
+        "gold_p": 0.0002,
+        "prompt_tokens": 271
+      },
+      "completions": {
+        "error": null,
+        "seconds": 1.53,
+        "text": "\n\n",
+        "has_logprobs": true,
+        "n_top": 20,
+        "top5": [
+          [
+            "\n\n",
+            0.8596
+          ],
+          [
+            " chimney",
+            0.1318
+          ],
+          [
+            " chim",
+            0.0021
+          ],
+          [
+            "\n",
+            0.0017
+          ],
+          [
+            " User",
+            0.0004
+          ]
+        ],
+        "gold_p": 0.1318,
+        "prompt_tokens": 268
+      },
+      "best_route": "chat+prefill",
+      "determinism_abs_diff": 0.0,
+      "lengths": {
+        "~2k": {
+          "error": null,
+          "seconds": 0.56,
+          "prompt_tokens": 1282,
+          "chars": 2319,
+          "gold_p": 0.9371
+        },
+        "~8k": {
+          "error": null,
+          "seconds": 0.7,
+          "prompt_tokens": 6460,
+          "chars": 30463,
+          "gold_p": 0.9714
+        }
+      }
+    },
+    {
+      "model": "parcc/GLM",
+      "gold": "chimney",
+      "chat+prefill": {
+        "error": null,
+        "seconds": 0.36,
+        "text": "",
+        "has_logprobs": true,
+        "n_top": 20,
+        "top5": [
+          [
+            " chimney",
+            0.9732
+          ],
+          [
+            " barrel",
+            0.0139
+          ],
+          [
+            " Key",
+            0.0027
+          ],
+          [
+            " ",
+            0.0016
+          ],
+          [
+            " The",
+            0.0009
+          ]
+        ],
+        "gold_p": 0.9732,
+        "prompt_tokens": 241
+      },
+      "chat": {
+        "error": null,
+        "seconds": 0.37,
+        "text": "",
+        "has_logprobs": true,
+        "n_top": 20,
+        "top5": [
+          [
+            "The",
+            0.9989
+          ],
+          [
+            "This",
+            0.0003
+          ],
+          [
+            "We",
+            0.0003
+          ],
+          [
+            " straightforward",
+            0.0002
+          ],
+          [
+            "</think>",
+            0.0001
+          ]
+        ],
+        "gold_p": 0,
+        "prompt_tokens": 237
+      },
+      "completions": {
+        "error": null,
+        "seconds": 1.53,
+        "text": " chimney",
+        "has_logprobs": true,
+        "n_top": 20,
+        "top5": [
+          [
+            " chimney",
+            0.977
+          ],
+          [
+            " ",
+            0.0045
+          ],
+          [
+            " <",
+            0.0031
+          ],
+          [
+            " barrel",
+            0.0023
+          ],
+          [
+            " \"",
+            0.0019
+          ]
+        ],
+        "gold_p": 0.977,
+        "prompt_tokens": 233
+      },
+      "best_route": "chat+prefill",
+      "determinism_abs_diff": 0.0,
+      "lengths": {
+        "~2k": {
+          "error": null,
+          "seconds": 0.31,
+          "prompt_tokens": 1041,
+          "chars": 2319,
+          "gold_p": 0.9654
+        },
+        "~8k": {
+          "error": null,
+          "seconds": 0.53,
+          "prompt_tokens": 6119,
+          "chars": 30463,
+          "gold_p": 0.9511
+        }
+      }
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "gold": "chimney",
+      "chat+prefill": {
+        "error": null,
+        "seconds": 0.73,
+        "text": "<|channel|>",
+        "has_logprobs": true,
+        "n_top": 20,
+        "top5": [
+          [
+            "<|channel|>",
+            1.0
+          ],
+          [
+            "<|constrain|>",
+            0.0
+          ],
+          [
+            " ",
+            0.0
+          ],
+          [
+            " (",
+            0.0
+          ],
+          [
+            "<|message|>",
+            0.0
+          ]
+        ],
+        "gold_p": 0,
+        "prompt_tokens": 291
+      },
+      "chat": {
+        "error": null,
+        "seconds": 0.3,
+        "text": "<|channel|>",
+        "has_logprobs": true,
+        "n_top": 20,
+        "top5": [
+          [
+            "<|channel|>",
+            1.0
+          ],
+          [
+            "<|constrain|>",
+            0.0
+          ],
+          [
+            " ",
+            0.0
+          ],
+          [
+            "<|message|>",
+            0.0
+          ],
+          [
+            " (",
+            0.0
+          ]
+        ],
+        "gold_p": 0,
+        "prompt_tokens": 281
+      },
+      "completions": {
+        "error": null,
+        "seconds": 1.41,
+        "text": " ...",
+        "has_logprobs": true,
+        "n_top": 20,
+        "top5": [
+          [
+            " ...",
+            0.3746
+          ],
+          [
+            " \n",
+            0.1142
+          ],
+          [
+            "...\n",
+            0.0651
+          ],
+          [
+            " ...\n",
+            0.054
+          ],
+          [
+            " ...\n\n",
+            0.0476
+          ]
+        ],
+        "gold_p": 0,
+        "prompt_tokens": 222
+      },
+      "best_route": null
+    },
+    {
+      "model": "openai/gpt-oss-20b",
+      "gold": "chimney",
+      "chat+prefill": {
+        "error": "HTTP 404: {\"error\":{\"message\":\"litellm.NotFoundError: NotFoundError: Hosted_vllmException - \\n\\nLiteLLM: model group 'openai/gpt-oss-20b' failed with the error above. No fallback was attempted.\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"404\"}}",
+        "seconds": 0.23,
+        "text": null,
+        "has_logprobs": false,
+        "n_top": 0,
+        "top5": null,
+        "gold_p": null,
+        "prompt_tokens": null
+      },
+      "chat": {
+        "error": "HTTP 429: {\"error\":{\"message\":\"No deployments available for selected model, Try again in 5 seconds. All deployments for selected model are in cooldown. Passed model=openai/gpt-oss-20b. pre-call-checks=False, cooldown_list=['ac01145c-4575-4939-8daf-c25e72fff67f']\",\"type\":\"all_deployments_in_cooldown\",\"param\":n",
+        "seconds": 0.28,
+        "text": null,
+        "has_logprobs": false,
+        "n_top": 0,
+        "top5": null,
+        "gold_p": null,
+        "prompt_tokens": null
+      },
+      "completions": {
+        "error": "HTTP 429: {\"error\":{\"message\":\"No deployments available for selected model, Try again in 5 seconds. All deployments for selected model are in cooldown. Passed model=openai/gpt-oss-20b. pre-call-checks=False, cooldown_list=['ac01145c-4575-4939-8daf-c25e72fff67f']\",\"type\":\"all_deployments_in_cooldown\",\"param\":\"",
+        "seconds": 0.19,
+        "text": null,
+        "has_logprobs": false,
+        "n_top": 0,
+        "top5": null,
+        "gold_p": null,
+        "prompt_tokens": null
+      },
+      "best_route": null
+    }
+  ]
+}

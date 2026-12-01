@@ -1,27 +1,20 @@
-"""Lost-in-the-Middle final project: walkthrough, one function per part.
+"""Part 0: validate the tester on planted curves (no model).
 
-Run:  python walkthrough.py
-Every number printed is also written to results.json.
+Run from the repository root:
+    python3 scripts/part0/part0.py | tee results/part0/part0_output.txt
+Writes results/part0/results.json.
 """
 
-import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
+
 import numpy as np
 
 import curves
+from paths import save_results
 from tester import tester, sample_size, has_broad_v, is_quasi_concave
-
-RESULTS_FILE = "results.json"
-
-
-def save_results(key, value):
-    try:
-        with open(RESULTS_FILE) as f:
-            results = json.load(f)
-    except (FileNotFoundError, json.JSONDecodeError):
-        results = {}
-    results[key] = value
-    with open(RESULTS_FILE, "w") as f:
-        json.dump(results, f, indent=2)
 
 
 def rejection_rate(h, k, m, tau, runs, rng):
@@ -90,7 +83,7 @@ def part0(k=100, tau=0.1, eps=0.2, delta=0.05, budgets=(5, 10, 21, 40), runs=100
     for name, ok in checks.items():
         print(f"  [{'PASS' if ok else 'FAIL'}] {name}")
 
-    save_results("part0", {
+    path = save_results("part0", {
         "params": {"k": k, "tau": tau, "eps": eps, "delta": delta, "m_star": m_star,
                    "budgets": list(budgets), "runs": runs, "seed": seed},
         "table": {n: {**v, "reject_rate": {str(m): r for m, r in v["reject_rate"].items()}}
@@ -100,6 +93,7 @@ def part0(k=100, tau=0.1, eps=0.2, delta=0.05, budgets=(5, 10, 21, 40), runs=100
         "mixture_average_is_03_03_broad_v": mix_avg_broad_03,
         "checks": checks,
     })
+    print(f"\nsaved to {path}")
     return table
 
 

@@ -113,24 +113,50 @@ Jagged flat has range 0.199 but median neighbour difference only 0.060, so `τ =
 ## Repository layout
 
 ```
-tester.py        tester, exact checks (has_broad_v, is_quasi_concave)   [done]
-curves.py        planted curves for Part 0                               [done]
-walkthrough.py   one function per part: part0() ... part6()             [part0 done]
-results.json     every number in the report
-part0_output.txt printed output of Part 0
-task.py          instance generator, move-gold, prompt builder          [planned]
-oracle.py        chunked logit oracle with prompt cache + disk cache    [planned]
+scripts/
+  common/          code shared by every part
+    tester.py        tester, exact checks (has_broad_v, is_quasi_concave)
+    task.py          instance generator, move-gold, prompt builder, filler sizing
+    oracle.py        PARCC LiteLLM oracle: prefilled answer, top-20 logprobs, disk cache
+    paths.py         repository paths; save_results(part, ...) -> results/<part>/results.json
+    binned_tester.py block-mean (binned) tester: B blocks, samples per block, decision
+    analysis.py      Wilson interval, robust V check, shape classification (Parts 2-6)
+    value_tokens.py  distinct single-token values from the model's own tokenizer
+  betty/           setup_betty.sh (once), run_vllm_job.sh (Slurm: vLLM + an experiment)
+  part0/           part0.py, curves.py (planted curves)                 [done]
+  part1/           part1.py (gates, dense task), dense_instance.py (one quick instance),
+                   probe_litellm.py, max_context.py; legacy/ = first k=100+filler design
+  part2/           part2.py: binned tester on N fresh instances at one length (B blocks x R positions)
+  part3/           part3.py: per-instance shapes vs the averaged curve, 2x2 cell (no model calls)
+  part4/           part4.py: swap distractors far from / next to the gold record, compare with moving it
+  part5/           part5.py: Part 3 table across lengths (no model calls)
+  part6/           part6.py: cost of learning vs testing, subsampled R, single-position tester (no model calls)
+  run_all.sh       Parts 2-6 in one command
+results/
+  part0/           part0_output.txt, results.json
+  part1/           part1_<model>_<keys>.json and .txt, probe_results.json;
+                   exploration/ (single dense instances), legacy/ (k=100+filler runs)
+  part2/ ... part6/
+cache/             every model answer, per model (git-ignored; makes runs resumable)
+.env               PARCC key (git-ignored)
 ```
 
 The tester only calls `h_fn(i)`. Part 0 passes a planted array; from Part 2 on, `h_fn` runs the model. The tester code is identical in both, so Part 0 validates exactly the code used in the experiments.
 
 ## Running
 
+Run every script from the repository root.
+
 ```bash
-python3 walkthrough.py      # runs Part 0, prints the table, writes results.json
+python3 -m venv .venv && source .venv/bin/activate && pip install numpy   # once
+
+python3 scripts/part0/part0.py | tee results/part0/part0_output.txt
+python3 scripts/part1/probe_litellm.py                     # needs LITELLM_API_KEY in .env
+python3 scripts/part1/part1.py --model parcc/Qwen --window 262144 --fills 0.25 0.99 --instances 3
+caffeinate -i bash scripts/run_all.sh 2>&1 | tee results/run_all.log   # Parts 2-6; settings at the top of the script
 ```
 
-Requires Python 3 and NumPy.
+Models (Penn PARCC LiteLLM): `parcc/Qwen` = Qwen3.8-27B (262,144-token window) and `parcc/GLM` = GLM-5.3-NVFP4 (window not published). gpt-oss models are not usable: their first token is always `<|channel|>`.
 
 ## Report must state
 
