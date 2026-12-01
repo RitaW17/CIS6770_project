@@ -65,8 +65,8 @@ Validate the tester offline, gate the setup, then ask the questions.
 |---|---|---|---|---|---|
 | **0** | Is the tester correct? | Run the tester on 8 planted curves, 1,000 runs each, at `m = 5, 10, 21, 40`. No model. | Rejection-rate table | Core | ✅ done |
 | **1** | Can we trust a single query? | Four gates (below), for Qwen and gemma. | Time/query per length, mean `h` per length, jitter, chosen `τ` | Core | 🟡 code ready, to run |
-| **2** | How often does a single input have a dip? | Tester on `N = 40` fresh instances at one length (8k). | Rejection rate + 95% Wilson interval; three witness triples | Core | ⬜ |
-| **3** | Individual inputs or only the average? | Same `N` instances, fixed grid `{1, 10, …, 100}`; average with error bars. | Cell of the 2×2 table below | Core | ⬜ |
+| **2** | How often does a single input have a dip? | Tester on `N = 40` fresh instances at one length (8k), run together with Part 3 (`part2` command). | Rejection rate + 95% Wilson interval; three witness triples; permutation baseline; per-instance binned-dip test | Core | 🟡 code ready, to run |
+| **3** | Individual inputs or only the average? | Same `N` instances, fixed grid `{1, 10, …, 100}`; average with error bars. | Cell of the 2×2 table below | Core | 🟡 same run as Part 2 |
 | **4** | Is position the right variable? | 10 instances × 5 gold positions × 5 swaps of two random distractors (never the gold item). | Median `\|Δh\|`, fraction with `\|Δh\| ≥ τ/2` | Full | ⬜ |
 | **5** | Does the effect depend on length? | Repeat Parts 2–3 at each length. | Rejection rate vs. fraction of window | Full | ⬜ |
 | **6** | What does sublinearity buy? | Query all 100 slots for 5 instances per length. | Exact broad-V decision vs. tester; largest `ε`; queries and wall-clock, 21 vs. 100 | Full | ⬜ |
@@ -147,6 +147,16 @@ python3 walkthrough.py part1 --backend qwen
 python3 walkthrough.py part1 --backend gemma --quick
 python3 walkthrough.py part1 --backend gemma
 ```
+
+Parts 2 and 3 run together, one model at a time (results are saved after every instance; rerunning resumes from the cache):
+
+```bash
+python3 walkthrough.py timing --backend qwen --lengths 4000 8000        # seconds per query
+caffeinate -i python3 walkthrough.py part2 --backend qwen  --length 8000 --n 40 | tee logs/part2_qwen.log
+caffeinate -i python3 walkthrough.py part2 --backend gemma --length 8000 --n 30 | tee logs/part2_gemma.log
+```
+
+Part 2 reports, besides the tester's rejection rate: (a) a **permutation baseline**, the rejection rate the same sampled values would get at random positions (no extra queries); because per-slot `h` is 0/1, the tester rejects most curves even with no position effect, so only rejections beyond this baseline say anything about position; and (b) a **per-instance positional-dip test**: the ~32 queried points (tester + grid) are averaged in 5 bins of 20 slots and the deepest one-bin dip is compared with 1,000 random re-orderings (p < 0.05 counts). Under a simulated no-position null it flags 2/40 (≈ 5%); on planted U curves 12/12. Part 3's 2×2 reading uses (b) for the individual axis and, for the averaged axis, a dip ≥ τ in the grid means with non-overlapping 95% intervals (groups of 2 grid points ≈ 20 slots). Qwen reuses the KV cache between queries of one instance (slots in descending order: only the part from the gold item on is recomputed); `--no-reuse` turns this off. gemma clears Ollama's cache before each query unless `--warm`.
 
 Options: `--lengths 2000 4000 8000 16000`, `--jitter-length 8000`, `--tau 0.15`, `--key-shared-digits 3` (all keys share their first 3 digits: harder, for when `h` is near 1; results go under `part1_ksd3`), `--model <repo or Ollama tag>`, `--num-ctx <n>` (gemma). `--backend fake` runs the whole pipeline on a synthetic curve with no model. Results go to `results.json` under `part1` (or `part1_quick`), keyed by backend.
 

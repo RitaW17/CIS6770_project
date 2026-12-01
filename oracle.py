@@ -69,11 +69,19 @@ class QwenMLXOracle:
     def __init__(self, repo="Qwen/Qwen3-1.7B-MLX-bf16", chunk=2048):
         import mlx.core as mx
         from mlx_lm import load
-        from mlx_lm.models.cache import make_prompt_cache, trim_prompt_cache
+        from mlx_lm.models.cache import (can_trim_prompt_cache, make_prompt_cache,
+                                         trim_prompt_cache)
 
         self.mx = mx
         self.make_prompt_cache = make_prompt_cache
         self.trim_prompt_cache = trim_prompt_cache
+        self.can_trim_prompt_cache = can_trim_prompt_cache
+        # reuse=True: keep the KV cache between queries and recompute only from the first
+        # token where the new prompt differs from the last one (longest common prefix).
+        # Queries of one instance in DESCENDING slot order then recompute only the part
+        # from the gold item onwards. Off by default; part2 turns it on.
+        self.reuse = False
+        self._kept = None                                     # (cache, token ids in it)
         self.model, self.tok = load(repo)
         self.repo = repo
         self.chunk = chunk
@@ -137,10 +145,23 @@ class QwenMLXOracle:
             raise ValueError(f"value {inst.gold_value!r} is not a single token")
 
         t0 = time.perf_counter()
-        cache = self.make_prompt_cache(self.model)
+        start = 0
+        if self.reuse and self._kept is not None:
+            cache, kept_ids = self._kept
+            lcp = 0
+            for a, b in zip(kept_ids, ids):
+                if a != b:
+                    break
+                lcp += 1
+            start = min(lcp, n - 1)                          # always feed >= 1 token
+            drop = len(kept_ids) - start
+            if drop and self.trim_prompt_cache(cache, drop) != drop:
+                cache, start = self.make_prompt_cache(self.model), 0
+        else:
+            cache = self.make_prompt_cache(self.model)
         arr = mx.array(ids)
         fed = 0
-        for s in range(0, n - 1, self.chunk):
+        for s in range(start, n - 1, self.chunk):
             e = min(s + self.chunk, n - 1)
             self.model.model(arr[None, s:e], cache=cache)      # hidden states only
             mx.eval([c.state for c in cache])
@@ -156,21 +177,27 @@ class QwenMLXOracle:
         h = float(sum(parts.values()))
         answer = self._greedy_answer(cache, base)
         seconds = time.perf_counter() - t0
-        del cache
+        if self.reuse and self.can_trim_prompt_cache(cache):
+            self._kept = (cache, ids)                        # cache now holds exactly ids
+        else:
+            self._kept = None
+            del cache
         clear = getattr(mx, "clear_cache", None) or getattr(getattr(mx, "metal", None),
                                                              "clear_cache", None)
         if clear:
             clear()
 
-        # Gate 1 (truncation), checked on every query: every token was fed.
-        if fed != n:
-            raise RuntimeError(f"fed {fed} tokens but prompt has {n}")
+        # Gate 1 (truncation), checked on every query: every token is in the cache,
+        # either reused from the previous query or fed now.
+        if start + fed != n:
+            raise RuntimeError(f"reused {start} + fed {fed} tokens but prompt has {n}")
         return {
             "h": h,
             "h_parts": parts,
             "answer": answer,
             "n_tokens": n,
-            "tokens_fed": fed,
+            "tokens_reused": start,
+            "tokens_fed": start + fed,
             "seconds": seconds,
             "top_token": self.tok.decode([top_id]),
             "top_prob": top_prob,

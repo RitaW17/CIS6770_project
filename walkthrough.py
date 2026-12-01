@@ -16,7 +16,7 @@ import numpy as np
 
 import curves
 import task
-from tester import tester, sample_size, has_broad_v, is_quasi_concave
+from tester import tester, sample_size, has_broad_v, is_quasi_concave, find_v_triple
 
 RESULTS_FILE = "results.json"
 
@@ -452,15 +452,274 @@ def timing(backend="qwen", lengths=(8000,), n=5, k=100, oracle_kwargs=None, seed
     return out
 
 
+# ---------------------------------------------------------------------------
+# Parts 2 and 3: tester on fresh instances, and the averaged curve
+# ---------------------------------------------------------------------------
+
+def wilson(k, n, z=1.96):
+    """Wilson score interval for k successes out of n."""
+    if n == 0:
+        return (0.0, 1.0)
+    p = k / n
+    den = 1 + z * z / n
+    centre = (p + z * z / (2 * n)) / den
+    half = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / den
+    return (float(centre - half), float(centre + half))
+
+
+def poisson_binomial_tail(probs, k):
+    """P(X >= k) for X = sum of independent Bernoulli(probs)."""
+    dist = np.zeros(len(probs) + 1)
+    dist[0] = 1.0
+    for p in probs:
+        dist[1:] = dist[1:] * (1 - p) + dist[:-1] * p
+        dist[0] *= (1 - p)
+    return float(dist[k:].sum())
+
+
+def permutation_reject_rate(slots, values, tau, rng, runs=1000):
+    """The tester's rejection rate if the same sampled values sat at the sampled slots in
+    random order: same errors, no position. Uses only the values already queried."""
+    values = np.asarray(values)
+    hits = 0
+    for _ in range(runs):
+        hits += find_v_triple(slots, rng.permutation(values), tau) is not None
+    return hits / runs
+
+
+def binned_dip(slots, values, k=100, bins=5):
+    """Deepest one-bin dip after averaging the sampled points in `bins` equal position
+    bins: max over middle bin b of min(best bin to its left, best bin to its right) - bin b.
+    With 5 bins each bin is 20 slots (eps = 0.2)."""
+    slots = np.asarray(slots); values = np.asarray(values, dtype=float)
+    idx = np.minimum((slots - 1) * bins // k, bins - 1)
+    means = np.array([values[idx == b].mean() if np.any(idx == b) else np.nan for b in range(bins)])
+    best = -1.0
+    for b in range(1, bins - 1):
+        left, right = np.nanmax(means[:b]), np.nanmax(means[b + 1:])
+        if not np.isnan(means[b]):
+            best = max(best, min(left, right) - means[b])
+    return float(best), means
+
+
+def dip_permutation_test(slots, values, rng, runs=1000, k=100, bins=5):
+    """Is the binned dip deeper than the same values at random positions? Uses only the
+    points already queried (tester sample + grid). Returns (dip, p-value, bin means)."""
+    d, means = binned_dip(slots, values, k, bins)
+    values = np.asarray(values, dtype=float)
+    null = [binned_dip(slots, rng.permutation(values), k, bins)[0] for _ in range(runs)]
+    p = (1 + sum(x >= d for x in null)) / (runs + 1)
+    return d, float(p), means
+
+
+def grid_shape(g, tau):
+    """Classify an 11-point grid curve: V (has a V-triple), flat, primacy, recency, hump."""
+    g = np.asarray(g)
+    if find_v_triple(GRID, g, tau) is not None:
+        return "V"
+    if g.max() - g.min() < tau:
+        return "flat"
+    if all(g[i + 1] <= g[i] + tau for i in range(len(g) - 1)):
+        return "primacy"
+    if all(g[i + 1] >= g[i] - tau for i in range(len(g) - 1)):
+        return "recency"
+    return "hump"
+
+
+def averaged_curve_broad_v(mean, lo, hi, tau, width=2):
+    """Broad V on the averaged grid curve: groups of `width` consecutive grid points
+    (2 points span >= 20 slots, i.e. eps = 0.2). on_means: the middle group's max mean is
+    at least tau below both outer groups' min means. beyond_bars: in addition, the error
+    bars do not overlap (middle upper-CI < outer lower-CI). Returns (beyond, on_means, best)."""
+    G = len(mean)
+    best = None
+    beyond = on_means = False
+    for a in range(0, G - 3 * width + 1):
+        for b in range(a + width, G - 2 * width + 1):
+            for c in range(b + width, G - width + 1):
+                outer = list(range(a, a + width)) + list(range(c, c + width))
+                mid = list(range(b, b + width))
+                gap_bars = min(lo[i] for i in outer) - max(hi[i] for i in mid)
+                gap_means = min(mean[i] for i in outer) - max(mean[i] for i in mid)
+                if gap_means >= tau:
+                    on_means = True
+                if gap_means >= tau and gap_bars > 0:
+                    beyond = True
+                if best is None or gap_means > best["gap_means"]:
+                    best = {"left": [GRID[i] for i in range(a, a + width)],
+                            "middle": [GRID[i] for i in mid],
+                            "right": [GRID[i] for i in range(c, c + width)],
+                            "gap_means": float(gap_means), "gap_bars": float(gap_bars)}
+    return beyond, on_means, best
+
+
+def part2(backend="qwen", length=8000, n_instances=40, k=100, eps=0.2, tau=0.1, delta=0.05,
+          seed_base=2000, oracle_kwargs=None, key_shared_digits=0, reuse=True,
+          perm_runs=1000):
+    """Parts 2 and 3 in one pass over fresh instances (seeds seed_base, seed_base+1, ...).
+
+    Per instance: the tester's m random slots (with replacement) plus the 11 grid slots,
+    queried together in DESCENDING slot order (so the Qwen oracle can reuse the prompt
+    prefix). Saved after every instance; rerunning resumes from the cache.
+
+    Part 2: rejection rate + Wilson interval, witnesses, and the permutation baseline
+            (expected rejections if the same sampled values had no position structure).
+    Part 3: averaged grid curve with 95% intervals, broad V beyond the error bars,
+            per-instance grid shapes, and the 2x2 reading.
+    """
+    from oracle import CachedOracle, make_oracle
+
+    m = sample_size(eps, delta)
+    oracle = CachedOracle(make_oracle(backend, **(oracle_kwargs or {})))
+    if reuse and hasattr(oracle.oracle, "reuse"):
+        oracle.oracle.reuse = True
+    nouns = oracle.allowed_nouns(task.NOUNS)
+    cal = calibrate_filler(oracle, length, k, nouns, ksd=key_shared_digits)
+    out_key = "part2" + (f"_ksd{key_shared_digits}" if key_shared_digits else "")
+    sub = f"{backend}_{length}"
+    log(f"Part 2+3 [{oracle.name}]  length {length} ({cal['tokens_actual']} tokens)  "
+        f"N={n_instances}  m={m}  eps={eps}  tau={tau}  delta={delta}  reuse={reuse}")
+
+    records, t_start = [], time.time()
+    for j in range(n_instances):
+        seed = seed_base + j
+        inst = task.make_instance(seed, k, cal["n_filler"], nouns, key_shared_digits)
+        rng = np.random.default_rng(seed)                 # tester's sample, fixed per seed
+        t_slots = sorted(int(x) for x in rng.integers(1, k + 1, size=m))
+        need = sorted(set(t_slots) | set(GRID), reverse=True)
+        vals, n_new, t0 = {}, 0, time.time()
+        for s in need:
+            r = oracle.query(inst, s)
+            vals[s] = r["h"]
+            n_new += not r.get("cached")
+        t_vals = [vals[s] for s in t_slots]
+        w = find_v_triple(t_slots, t_vals, tau)
+        p_null = permutation_reject_rate(t_slots, t_vals, tau, np.random.default_rng(seed + 10**6),
+                                         perm_runs)
+        g = [vals[s] for s in GRID]
+        u_slots = sorted(vals)                             # every distinct slot queried
+        dip, p_dip, bmeans = dip_permutation_test(u_slots, [vals[s] for s in u_slots],
+                                                  np.random.default_rng(seed + 2 * 10**6),
+                                                  perm_runs, k)
+        rec = {"seed": seed, "gold_value": inst.gold_value,
+               "tester_slots": t_slots, "tester_values": t_vals,
+               "decision": "reject" if w else "accept",
+               "witness": None if w is None else {"slots": list(w[0]), "values": list(w[1])},
+               "errors_in_sample": int(sum(v < 0.5 for v in t_vals)),
+               "perm_reject_rate": p_null, "grid": g, "grid_shape": grid_shape(g, tau),
+               "bin_means_5": [round(float(x), 4) for x in bmeans], "binned_dip": dip,
+               "binned_dip_p": p_dip,
+               "queries_new": n_new, "seconds": time.time() - t0}
+        records.append(rec)
+        done = j + 1
+        eta = (time.time() - t_start) / done * (n_instances - done) / 60
+        log(f"  [{done:>2}/{n_instances}] seed {seed}: {rec['decision']:6s}"
+            + (f" witness {tuple(rec['witness']['slots'])}" if w else " " * 22)
+            + f"  errors {rec['errors_in_sample']:>2}/{m}  perm-baseline {p_null:.2f}"
+            + f"  dip {max(dip, 0):.2f} (p={p_dip:.3f})"
+            + f"  grid {rec['grid_shape']:7s}  {n_new} new queries, {rec['seconds'] / 60:.1f} min"
+            + f"  (ETA {eta:.0f} min)")
+        summary = summarize_part2(records, m, tau)
+        save_nested(out_key, sub, {"backend": backend, "model": oracle.name, "length": length,
+                                   "tokens": cal["tokens_actual"], "k": k, "eps": eps,
+                                   "tau": tau, "delta": delta, "m": m, "seed_base": seed_base,
+                                   "key_shared_digits": key_shared_digits,
+                                   "summary": summary, "instances": records})
+    print_part2(summary, out_key, sub)
+    return summary
+
+
+def summarize_part2(records, m, tau):
+    N = len(records)
+    rej = sum(r["decision"] == "reject" for r in records)
+    lo, hi = wilson(rej, N)
+    exp_null = float(sum(r["perm_reject_rate"] for r in records))
+    p_more = poisson_binomial_tail([r["perm_reject_rate"] for r in records], rej)
+    # witnesses: three rejections with the largest gap
+    wit = []
+    for r in records:
+        if r["witness"]:
+            a, b, c = r["witness"]["values"]
+            wit.append({"seed": r["seed"], "slots": r["witness"]["slots"],
+                        "values": [round(x, 4) for x in r["witness"]["values"]],
+                        "gap": round(min(a, c) - b, 4)})
+    wit.sort(key=lambda x: -x["gap"])
+    # Part 3: averaged grid curve
+    G = np.array([r["grid"] for r in records])
+    mean = G.mean(0)
+    sd = G.std(0, ddof=1) if N > 1 else np.zeros(len(GRID))
+    half = 1.96 * sd / np.sqrt(N) if N > 1 else np.ones(len(GRID))
+    lo_c, hi_c = mean - half, mean + half
+    beyond, on_means, best = averaged_curve_broad_v(mean, lo_c, hi_c, tau)
+    shapes = {}
+    for r in records:
+        shapes[r["grid_shape"]] = shapes.get(r["grid_shape"], 0) + 1
+    n_sig = sum(r["binned_dip_p"] < 0.05 for r in records)
+    sig_lo, sig_hi = wilson(n_sig, N)
+    p_sig = poisson_binomial_tail([0.05] * N, n_sig)    # vs 5% false positives
+    many = p_sig < 0.05                        # more instances with a dip than chance gives
+    cell = {(True, True): "1: lost in the middle in individual inputs",
+            (True, False): "2: averaged dip is a mixture effect",
+            (False, True): "3: individual dips that cancel in the average",
+            (False, False): "4: no effect at this length"}[(bool(beyond), bool(many))]
+    return {"N": N, "rejections": rej, "rate": rej / N if N else None,
+            "wilson95": [lo, hi], "perm_expected_rejections": exp_null,
+            "perm_expected_rate": exp_null / N if N else None,
+            "p_rejections_beyond_baseline": p_more,
+            "witnesses_top3": wit[:3],
+            "grid": GRID, "grid_mean": mean.tolist(), "grid_ci95": [lo_c.tolist(), hi_c.tolist()],
+            "averaged_broad_v_beyond_bars": bool(beyond), "averaged_broad_v_on_means": bool(on_means),
+            "averaged_deepest_dip": best, "grid_shapes": shapes,
+            "rejections_beyond_baseline": bool(p_more < 0.05),
+            "dip_significant": n_sig, "dip_significant_wilson95": [sig_lo, sig_hi],
+            "p_dip_count_vs_chance": p_sig, "individual_dips_beyond_chance": bool(many),
+            "two_by_two": cell}
+
+
+def print_part2(sm, out_key, sub):
+    log("\n  Part 2")
+    log(f"    rejected {sm['rejections']}/{sm['N']} = {sm['rate']:.0%}  "
+        f"(95% Wilson {sm['wilson95'][0]:.0%}-{sm['wilson95'][1]:.0%})")
+    log(f"    permutation baseline (same sampled values, no position): "
+        f"{sm['perm_expected_rejections']:.1f} expected = {sm['perm_expected_rate']:.0%};  "
+        f"P(>= observed | baseline) = {sm['p_rejections_beyond_baseline']:.3f}")
+    for w in sm["witnesses_top3"]:
+        log(f"    witness seed {w['seed']}: slots {tuple(w['slots'])}  h {tuple(w['values'])}  gap {w['gap']}")
+    log(f"    instances with a positional dip (5 bins of 20 slots, permutation p < 0.05): "
+        f"{sm['dip_significant']}/{sm['N']}  (95% Wilson "
+        f"{sm['dip_significant_wilson95'][0]:.0%}-{sm['dip_significant_wilson95'][1]:.0%}; "
+        f"chance alone gives 5%, P = {sm['p_dip_count_vs_chance']:.3g})")
+    log("\n  Part 3")
+    lo, hi = sm["grid_ci95"]
+    for s, mu, a, b in zip(sm["grid"], sm["grid_mean"], lo, hi):
+        log(f"    slot {s:>3}: mean h {mu:.3f}  [{a:.3f}, {b:.3f}]")
+    d = sm["averaged_deepest_dip"]
+    log(f"    deepest dip on means: left {d['left']} middle {d['middle']} right {d['right']}  "
+        f"gap {d['gap_means']:.3f} (beyond bars: {d['gap_bars']:.3f})")
+    log(f"    averaged broad V: on means {sm['averaged_broad_v_on_means']}, "
+        f"beyond error bars {sm['averaged_broad_v_beyond_bars']}")
+    log(f"    per-instance grid shapes: {sm['grid_shapes']}")
+    log(f"    2x2 cell: {sm['two_by_two']}  (individual axis = instances with a positional dip "
+        f"beyond chance; averaged axis = broad V beyond error bars)")
+    log(f"    results -> {RESULTS_FILE}[{out_key!r}][{sub!r}]")
+
+
+
 def main():
     import argparse
     p = argparse.ArgumentParser(description="Lost-in-the-Middle walkthrough")
-    p.add_argument("part", nargs="?", default="part0", choices=["part0", "part1", "timing"])
+    p.add_argument("part", nargs="?", default="part0",
+                   choices=["part0", "part1", "timing", "part2"])
     p.add_argument("--backend", default="qwen", choices=["qwen", "gemma", "fake"])
     p.add_argument("--lengths", type=int, nargs="+", default=[2000, 4000, 8000, 16000])
     p.add_argument("--jitter-length", type=int, default=None)
     p.add_argument("--quick", action="store_true", help="small smoke test")
-    p.add_argument("--n", type=int, default=5, help="timing: queries per length")
+    p.add_argument("--n", type=int, default=None,
+                   help="timing: queries per length (default 5); part2: instances (default 40)")
+    p.add_argument("--length", type=int, default=8000, help="part2: context length")
+    p.add_argument("--warm", action="store_true",
+                   help="gemma: let Ollama reuse its prompt cache (faster, ~0.02 numeric noise)")
+    p.add_argument("--no-reuse", action="store_true", help="qwen: do not reuse the prompt prefix")
     p.add_argument("--model", default=None,
                    help="qwen: MLX repo (default Qwen/Qwen3-1.7B-MLX-bf16); "
                         "gemma: Ollama model (default gemma3:4b)")
@@ -479,9 +738,17 @@ def main():
         if a.num_ctx and a.backend == "gemma":
             kw["num_ctx"] = a.num_ctx
         if a.backend == "gemma" and "num_ctx" not in kw:
-            kw["num_ctx"] = int(np.ceil((1.25 * max(a.lengths) + 512) / 2048) * 2048)
+            longest = a.length if a.part == "part2" else max(a.lengths)
+            kw["num_ctx"] = int(np.ceil((1.25 * longest + 512) / 2048) * 2048)
+        if a.warm and a.backend == "gemma":
+            kw["cold"] = False
+        if a.part == "part2":
+            tau = a.tau if a.tau is not None else 0.1
+            part2(a.backend, length=a.length, n_instances=a.n or 40, tau=tau, oracle_kwargs=kw,
+                  key_shared_digits=a.key_shared_digits, reuse=not a.no_reuse)
+            return
         if a.part == "timing":
-            timing(a.backend, lengths=tuple(a.lengths), n=a.n, oracle_kwargs=kw,
+            timing(a.backend, lengths=tuple(a.lengths), n=a.n or 5, oracle_kwargs=kw,
                    key_shared_digits=a.key_shared_digits)
             return
         part1(a.backend, lengths=tuple(a.lengths), jitter_length=a.jitter_length,
