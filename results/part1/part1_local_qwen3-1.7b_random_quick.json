@@ -1,0 +1,97 @@
+{
+  "model": "local/qwen3-1.7b",
+  "window": 32768,
+  "keys": "random",
+  "grid": 5,
+  "blocks": 10,
+  "tau": 0.15,
+  "tokens_per_record": 11.0,
+  "fills": {
+    "0.06": {
+      "n_records": 172,
+      "instances": [
+        {
+          "seed": 5000,
+          "skipped_seeds": [],
+          "gold": [
+            344386,
+            "legislature"
+          ],
+          "prompt_tokens": 1956,
+          "gate1_ok": true,
+          "mean_h": 0.7771182746371069,
+          "wrong": [
+            {
+              "pos": 44,
+              "h": 0,
+              "said": "solutions",
+              "p": 0.6454382482368086,
+              "from_key": 331932,
+              "from_pos": 45,
+              "shared_prefix_with_gold_key": 1
+            }
+          ],
+          "n_wrong": 1,
+          "not_in_top20": 1,
+          "block_means": [
+            0.9989658571346958,
+            NaN,
+            0.0,
+            NaN,
+            0.9655212379237232,
+            NaN,
+            NaN,
+            0.9838288723989114,
+            NaN,
+            0.9372754057282047
+          ],
+          "block_se": [
+            NaN,
+            NaN,
+            NaN,
+            NaN,
+            NaN,
+            NaN,
+            NaN,
+            NaN,
+            NaN,
+            NaN
+          ],
+          "binned_decision": "reject",
+          "binned_witness": [
+            [
+              0,
+              2,
+              7
+            ],
+            [
+              0.9989658571346958,
+              0.0,
+              0.9838288723989114
+            ]
+          ],
+          "point_jitter_median": 0.506037352297215,
+          "point_jumps_ge_0.5": 0.5,
+          "point_tester_reject_rate": 0.988,
+          "exact_broad_v_points": true,
+          "seconds_per_query_median": 0.176,
+          "grid": [
+            1,
+            44,
+            86,
+            129,
+            172
+          ],
+          "h": [
+            0.998966,
+            0.0,
+            0.965521,
+            0.983829,
+            0.937275
+          ]
+        }
+      ]
+    }
+  },
+  "gate4_max_abs_diff": 0.0
+}

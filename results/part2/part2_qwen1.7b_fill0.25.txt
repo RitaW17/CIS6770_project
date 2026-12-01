@@ -1,0 +1,125 @@
+loading Qwen/Qwen3-1.7B on NVIDIA A100-SXM4-80GB in torch.bfloat16
+local/qwen3-1.7b: fill 0.25 = 738 records (~8182 tokens); B=10 blocks x R=50 positions = 500 queries per instance; tau=0.15; seeds [9000, 9001, 9002, 9003, 9004, 9005, 9006, 9007, 9008, 9009]; keys=random
+(Hoeffding R for a guaranteed tester at this tau: 2131 per block; we use R=50 and check the measured block SE instead)
+  skipped seeds (unsuitable gold value): [{'seed': 9000, 'gold_value': 'intermitt', 'reason': 'not an English word'}, {'seed': 109000, 'gold_value': 'septembre', 'reason': 'not an English word'}]
+  Gate 4 at fill 0.25: max |diff| over 5 repeated queries = 0
+    instance 1/10: 50/368 queries, 13s (about 1 min left)
+    instance 1/10: 100/368 queries, 28s (about 1 min left)
+    instance 1/10: 150/368 queries, 42s (about 1 min left)
+    instance 1/10: 200/368 queries, 56s (about 1 min left)
+    instance 1/10: 250/368 queries, 72s (about 1 min left)
+    instance 1/10: 300/368 queries, 85s (about 0 min left)
+    instance 1/10: 350/368 queries, 98s (about 0 min left)
+    instance 1/10: 368/368 queries, 103s (about 0 min left)
+  instance 1/10 (gold 'edition'): REJECT, mean h 0.50, max SE 0.066 (G3 NO), 105s
+    block means 0.81 0.63 0.37 0.40 0.43 0.52 0.39 0.36 0.44 0.63
+    witness: blocks [0, 2, 9] with means 0.81, 0.37, 0.63
+    instance 2/10: 50/360 queries, 14s (about 1 min left)
+    instance 2/10: 100/360 queries, 29s (about 1 min left)
+    instance 2/10: 150/360 queries, 43s (about 1 min left)
+    instance 2/10: 200/360 queries, 57s (about 1 min left)
+    instance 2/10: 250/360 queries, 70s (about 1 min left)
+    instance 2/10: 300/360 queries, 81s (about 0 min left)
+    instance 2/10: 350/360 queries, 92s (about 0 min left)
+    instance 2/10: 360/360 queries, 95s (about 0 min left)
+  instance 2/10 (gold 'hiding'): REJECT (robust), mean h 0.63, max SE 0.065 (G3 NO), 95s
+    block means 0.67 0.47 0.62 0.66 0.32 0.24 0.93 0.64 0.78 1.00
+    witness: blocks [0, 1, 9] with means 0.67, 0.47, 1.00
+  skipped seeds (unsuitable gold value): [{'seed': 9002, 'gold_value': 'tha', 'reason': 'not an English word'}]
+    instance 3/10: 50/358 queries, 12s (about 1 min left)
+    instance 3/10: 100/358 queries, 26s (about 1 min left)
+    instance 3/10: 150/358 queries, 39s (about 1 min left)
+    instance 3/10: 200/358 queries, 53s (about 1 min left)
+    instance 3/10: 250/358 queries, 66s (about 0 min left)
+    instance 3/10: 300/358 queries, 78s (about 0 min left)
+    instance 3/10: 350/358 queries, 89s (about 0 min left)
+    instance 3/10: 358/358 queries, 90s (about 0 min left)
+  instance 3/10 (gold 'cognitive'): REJECT (robust), mean h 0.54, max SE 0.066 (G3 NO), 91s
+    block means 0.78 0.38 0.44 0.29 0.11 0.21 0.59 0.62 0.98 1.00
+    witness: blocks [0, 1, 9] with means 0.78, 0.38, 1.00
+    instance 4/10: 50/355 queries, 13s (about 1 min left)
+    instance 4/10: 100/355 queries, 26s (about 1 min left)
+    instance 4/10: 150/355 queries, 42s (about 1 min left)
+    instance 4/10: 200/355 queries, 59s (about 1 min left)
+    instance 4/10: 250/355 queries, 76s (about 1 min left)
+    instance 4/10: 300/355 queries, 92s (about 0 min left)
+    instance 4/10: 350/355 queries, 104s (about 0 min left)
+    instance 4/10: 355/355 queries, 106s (about 0 min left)
+  instance 4/10 (gold 'superclass'): REJECT, mean h 0.26, max SE 0.063 (G3 NO), 106s
+    block means 0.10 0.00 0.04 0.00 0.00 0.02 0.36 0.69 0.56 0.86
+    witness: blocks [0, 1, 9] with means 0.10, 0.00, 0.86
+  skipped seeds (unsuitable gold value): [{'seed': 9004, 'gold_value': 'philanth', 'reason': 'not an English word'}]
+    instance 5/10: 50/357 queries, 14s (about 1 min left)
+    instance 5/10: 100/357 queries, 29s (about 1 min left)
+    instance 5/10: 150/357 queries, 45s (about 1 min left)
+    instance 5/10: 200/357 queries, 60s (about 1 min left)
+    instance 5/10: 250/357 queries, 76s (about 1 min left)
+    instance 5/10: 300/357 queries, 89s (about 0 min left)
+    instance 5/10: 350/357 queries, 102s (about 0 min left)
+    instance 5/10: 357/357 queries, 104s (about 0 min left)
+  instance 5/10 (gold 'segmentation'): REJECT (robust), mean h 0.13, max SE 0.066 (G3 NO), 104s
+    block means 0.28 0.11 0.15 0.17 0.05 0.00 0.04 0.00 0.01 0.48
+    witness: blocks [0, 1, 9] with means 0.28, 0.11, 0.48
+    instance 6/10: 50/366 queries, 13s (about 1 min left)
+    instance 6/10: 100/366 queries, 27s (about 1 min left)
+    instance 6/10: 150/366 queries, 42s (about 1 min left)
+    instance 6/10: 200/366 queries, 57s (about 1 min left)
+    instance 6/10: 250/366 queries, 72s (about 1 min left)
+    instance 6/10: 300/366 queries, 86s (about 0 min left)
+    instance 6/10: 350/366 queries, 97s (about 0 min left)
+    instance 6/10: 366/366 queries, 101s (about 0 min left)
+  instance 6/10 (gold 'occurrence'): REJECT (robust), mean h 0.53, max SE 0.067 (G3 NO), 101s
+    block means 0.49 0.07 0.29 0.42 0.50 0.57 0.61 0.61 0.78 0.94
+    witness: blocks [0, 1, 9] with means 0.49, 0.07, 0.94
+    instance 7/10: 50/370 queries, 14s (about 1 min left)
+    instance 7/10: 100/370 queries, 30s (about 1 min left)
+    instance 7/10: 150/370 queries, 45s (about 1 min left)
+    instance 7/10: 200/370 queries, 60s (about 1 min left)
+    instance 7/10: 250/370 queries, 75s (about 1 min left)
+    instance 7/10: 300/370 queries, 90s (about 0 min left)
+    instance 7/10: 350/370 queries, 102s (about 0 min left)
+    instance 7/10: 370/370 queries, 107s (about 0 min left)
+  instance 7/10 (gold 'medicinal'): REJECT (robust), mean h 0.44, max SE 0.067 (G3 NO), 107s
+    block means 0.84 0.63 0.61 0.52 0.11 0.14 0.22 0.34 0.38 0.65
+    witness: blocks [0, 3, 9] with means 0.84, 0.52, 0.65
+    instance 8/10: 50/369 queries, 13s (about 1 min left)
+    instance 8/10: 100/369 queries, 27s (about 1 min left)
+    instance 8/10: 150/369 queries, 41s (about 1 min left)
+    instance 8/10: 200/369 queries, 56s (about 1 min left)
+    instance 8/10: 250/369 queries, 71s (about 1 min left)
+    instance 8/10: 300/369 queries, 85s (about 0 min left)
+    instance 8/10: 350/369 queries, 97s (about 0 min left)
+    instance 8/10: 369/369 queries, 101s (about 0 min left)
+  instance 8/10 (gold 'community'): REJECT (robust), mean h 0.37, max SE 0.065 (G3 NO), 101s
+    block means 0.63 0.41 0.40 0.23 0.00 0.07 0.11 0.22 0.68 0.97
+    witness: blocks [0, 1, 9] with means 0.63, 0.41, 0.97
+  skipped seeds (unsuitable gold value): [{'seed': 9008, 'gold_value': 'persone', 'reason': 'not an English word'}]
+    instance 9/10: 50/367 queries, 14s (about 2 min left)
+    instance 9/10: 100/367 queries, 34s (about 2 min left)
+    instance 9/10: 150/367 queries, 53s (about 1 min left)
+    instance 9/10: 200/367 queries, 70s (about 1 min left)
+    instance 9/10: 250/367 queries, 88s (about 1 min left)
+    instance 9/10: 300/367 queries, 102s (about 0 min left)
+    instance 9/10: 350/367 queries, 116s (about 0 min left)
+    instance 9/10: 367/367 queries, 119s (about 0 min left)
+  instance 9/10 (gold 'precursor'): REJECT (robust), mean h 0.41, max SE 0.065 (G3 NO), 119s
+    block means 0.92 0.20 0.30 0.40 0.53 0.22 0.22 0.29 0.30 0.69
+    witness: blocks [0, 1, 9] with means 0.92, 0.20, 0.69
+    instance 10/10: 50/371 queries, 14s (about 2 min left)
+    instance 10/10: 100/371 queries, 30s (about 1 min left)
+    instance 10/10: 150/371 queries, 47s (about 1 min left)
+    instance 10/10: 200/371 queries, 63s (about 1 min left)
+    instance 10/10: 250/371 queries, 78s (about 1 min left)
+    instance 10/10: 300/371 queries, 94s (about 0 min left)
+    instance 10/10: 350/371 queries, 106s (about 0 min left)
+    instance 10/10: 371/371 queries, 113s (about 0 min left)
+  instance 10/10 (gold 'fierce'): REJECT (robust), mean h 0.17, max SE 0.058 (G3 NO), 113s
+    block means 0.65 0.16 0.05 0.07 0.03 0.05 0.11 0.16 0.10 0.36
+    witness: blocks [0, 1, 9] with means 0.65, 0.16, 0.36
+
+== Part 2: local/qwen3-1.7b, fill 0.25 (738 records), B=10, R=50, tau=0.15 ==
+   all instances: 10/10 rejected, rate 1.00, 95% Wilson [0.72, 1.00]
+ G3-ok instances: 0/0 rejected, rate nan, 95% Wilson [nan, nan]
+  robust rejects: 8/10 rejected, rate 0.80, 95% Wilson [0.49, 0.94]
+Gate 1 all ok: True; Gate 4: 0.0
+saved to /content/CIS6770_project/results/part2/part2_local_qwen3-1.7b_fill0.25.json

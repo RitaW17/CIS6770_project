@@ -1,0 +1,19 @@
+== Part 5: local/qwen3-1.7b, rejection rate vs context length ==
+ fill   tokens   N mean h  reject  rate    95% Wilson robust avg curve  shapes
+ 0.03      977  10   0.87    8/10  0.80  [0.49, 0.94]      7    reject  V 8, flat 1, primacy 1
+ 0.06     1956  10   0.84    8/10  0.80  [0.49, 0.94]      6    reject  V 8, flat 1, recency 1
+ 0.12     3925  40   0.61   40/40  1.00  [0.91, 1.00]     33    reject  V 40
+ 0.25     8182  10   0.40   10/10  1.00  [0.72, 1.00]      8    reject  V 10
+
+averaged block curves:
+  fill 0.03: 0.98 0.92 0.89 0.87 0.87 0.84 0.78 0.83 0.86 0.84
+  fill 0.06: 0.94 0.89 0.78 0.79 0.83 0.72 0.85 0.90 0.88 0.82
+  fill 0.12: 0.79 0.56 0.46 0.43 0.44 0.47 0.61 0.68 0.80 0.87
+  fill 0.25: 0.62 0.31 0.33 0.32 0.21 0.20 0.36 0.39 0.50 0.76
+
+2x2 cell per length:
+  fill 0.03: LITM happens on individual inputs
+  fill 0.06: LITM happens on individual inputs
+  fill 0.12: LITM happens on individual inputs
+  fill 0.25: LITM happens on individual inputs
+saved to /content/CIS6770_project/results/part5/part5_local_qwen3-1.7b.json

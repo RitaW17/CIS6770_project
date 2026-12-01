@@ -1,0 +1,21 @@
+== Part 3: local/qwen3-1.7b, fill 0.06 (172 records), B=10 x R=50, tau=0.15 ==
+  #    seed         gold mean h  block means                                                     shape     dec robust
+  1  209000      edition   0.87   0.96  1.00  0.64  0.81  0.96  0.59  0.97  0.85  0.99  0.96        V  reject yes
+  2    9001       hiding   0.98   1.00  1.00  1.00  0.95  0.94  1.00  0.94  1.00  1.00  1.00     flat  accept -
+  3  109002    cognitive   0.97   1.00  1.00  0.82  0.94  1.00  1.00  1.00  1.00  1.00  0.95        V  reject yes
+  4    9003   superclass   0.76   0.87  0.66  0.73  0.60  0.87  0.78  0.84  0.87  0.81  0.56        V  reject -
+  5  109004 segmentation   0.29   0.72  0.38  0.16  0.07  0.18  0.04  0.17  0.45  0.35  0.28        V  reject yes
+  6    9005   occurrence   0.91   0.98  0.94  0.95  0.89  0.83  0.59  0.94  0.98  0.99  1.00        V  reject yes
+  7    9006    medicinal   0.97   0.91  1.00  1.00  1.00  1.00  1.00  1.00  1.00  1.00  0.82  recency  accept -
+  8    9007    community   0.89   1.00  0.96  0.78  0.84  0.66  0.73  0.95  0.94  1.00  1.00        V  reject yes
+  9  109008    precursor   0.84   1.00  1.00  0.71  0.86  0.94  0.79  0.71  0.92  0.77  0.64        V  reject -
+ 10    9009       fierce   0.94   0.99  0.98  0.98  0.98  0.94  0.69  0.97  0.94  0.92  0.97        V  reject yes
+
+single instances: 8/10 rejected = 0.80, 95% Wilson [0.49, 0.94]; robust 6/10, [0.31, 0.83]
+shapes: V 8, flat 1, recency 1
+average curve:  0.94  0.89  0.78  0.79  0.83  0.72  0.85  0.90  0.88  0.82
+  +/- SE      :  0.03  0.07  0.08  0.09  0.08  0.09  0.08  0.05  0.07  0.08
+  binned tester on the average: reject, witness blocks [0, 2, 7]; robust margin -0.110 (needs >= 0.075)
+
+2x2 cell (many = rejection rate >= 0.5): LITM happens on individual inputs
+saved to /content/CIS6770_project/results/part3/part3_local_qwen3-1.7b_fill0.06.json and /content/CIS6770_project/results/part3/part3_local_qwen3-1.7b_fill0.06_blocks.csv

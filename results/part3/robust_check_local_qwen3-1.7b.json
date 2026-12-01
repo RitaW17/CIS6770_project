@@ -1,0 +1,129 @@
+{
+  "model": "local/qwen3-1.7b",
+  "n": 351,
+  "blocks": 10,
+  "per_block": 50,
+  "tau": 0.15,
+  "reps": 500,
+  "perms": 200,
+  "planted": {
+    "quasi-concave (should accept): flat 0.95": {
+      "plain": 0.776,
+      "robust": 0.022
+    },
+    "quasi-concave (should accept): flat 0.80": {
+      "plain": 0.976,
+      "robust": 0.052
+    },
+    "quasi-concave (should accept): flat 0.60": {
+      "plain": 0.984,
+      "robust": 0.096
+    },
+    "quasi-concave (should accept): flat 0.40": {
+      "plain": 0.988,
+      "robust": 0.092
+    },
+    "quasi-concave (should accept): primacy 0.95 -> 0.50": {
+      "plain": 0.91,
+      "robust": 0.042
+    },
+    "quasi-concave (should accept): recency 0.50 -> 0.95": {
+      "plain": 0.904,
+      "robust": 0.034
+    },
+    "quasi-concave (should accept): hump 0.5 / 0.9 / 0.5": {
+      "plain": 0.68,
+      "robust": 0.022
+    },
+    "broad V, width 0.3, base 0.9 (should reject): depth 0.15": {
+      "plain": 0.996,
+      "robust": 0.382
+    },
+    "broad V, width 0.3, base 0.9 (should reject): depth 0.2": {
+      "plain": 0.996,
+      "robust": 0.596
+    },
+    "broad V, width 0.3, base 0.9 (should reject): depth 0.3": {
+      "plain": 1.0,
+      "robust": 0.892
+    },
+    "broad V, width 0.3, base 0.9 (should reject): depth 0.45": {
+      "plain": 1.0,
+      "robust": 0.994
+    },
+    "broad V, width 0.3, base 0.9 (should reject): depth 0.6": {
+      "plain": 1.0,
+      "robust": 1.0
+    },
+    "V of depth 0.3, base 0.9, varying width: width 0.05": {
+      "plain": 0.966,
+      "robust": 0.138
+    },
+    "V of depth 0.3, base 0.9, varying width: width 0.1": {
+      "plain": 1.0,
+      "robust": 0.41
+    },
+    "V of depth 0.3, base 0.9, varying width: width 0.2": {
+      "plain": 1.0,
+      "robust": 0.908
+    },
+    "V of depth 0.3, base 0.9, varying width: width 0.3": {
+      "plain": 1.0,
+      "robust": 0.87
+    },
+    "V of depth 0.3, base 0.9, varying width: width 0.5": {
+      "plain": 1.0,
+      "robust": 0.904
+    },
+    "smooth U like the measured averages: 0.85 -> 0.45 -> 0.85": {
+      "plain": 1.0,
+      "robust": 0.754
+    },
+    "smooth U like the measured averages: 0.70 -> 0.20 -> 0.70": {
+      "plain": 1.0,
+      "robust": 0.876
+    },
+    "smooth U like the measured averages: 0.90 -> 0.75 -> 0.90 (shallow)": {
+      "plain": 0.998,
+      "robust": 0.232
+    }
+  },
+  "permutation": {
+    "0.03": {
+      "n_records": 83,
+      "N": 10,
+      "observed_robust": 7,
+      "expected_under_shuffle": 5.549999999999999,
+      "null_rate": 0.5549999999999999,
+      "p_value": 0.2604,
+      "decisions_reproduced": 10
+    },
+    "0.06": {
+      "n_records": 172,
+      "N": 10,
+      "observed_robust": 6,
+      "expected_under_shuffle": 1.85,
+      "null_rate": 0.185,
+      "p_value": 0.0023,
+      "decisions_reproduced": 10
+    },
+    "0.12": {
+      "n_records": 351,
+      "N": 40,
+      "observed_robust": 33,
+      "expected_under_shuffle": 2.835,
+      "null_rate": 0.070875,
+      "p_value": 0.0,
+      "decisions_reproduced": 40
+    },
+    "0.25": {
+      "n_records": 738,
+      "N": 10,
+      "observed_robust": 8,
+      "expected_under_shuffle": 0.15500000000000003,
+      "null_rate": 0.015500000000000003,
+      "p_value": 0.0,
+      "decisions_reproduced": 10
+    }
+  }
+}
