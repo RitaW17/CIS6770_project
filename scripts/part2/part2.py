@@ -98,6 +98,9 @@ def main():
     ap.add_argument("--exhaustive", action="store_true",
                     help="query EVERY position (no sampling): exact block means, SE 0, exact decision")
     ap.add_argument("--tag", default="", help="suffix of the results file name, e.g. exact")
+    ap.add_argument("--strict", action="store_true",
+                    help="R from the theorem: R = ceil(8 ln(2B/delta) / tau^2) per block (Hoeffding + union "
+                         "bound), so the decision is correct with probability >= 1 - delta")
     args = ap.parse_args()
 
     oracle = LiteLLMOracle(args.model)
@@ -113,13 +116,18 @@ def main():
     print(f"(Hoeffding R for a guaranteed tester at this tau: {samples_per_block(args.tau, B, args.delta)} per block; "
           f"we use R={R} and check the measured block SE instead)", flush=True)
 
+    if args.strict:
+        R = samples_per_block(args.tau, B, args.delta)
+        print(f"strict: R = ceil(8 ln(2B/delta)/tau^2) = {R} per block, {B * R} draws per instance "
+              f"(tau={args.tau}, delta={args.delta}). With probability >= {1 - args.delta}: a quasi-concave h "
+              f"is accepted and an (eps, tau)-broad V is rejected.", flush=True)
     if args.exhaustive:
         R = n // B
         print(f"exhaustive: every one of the {n} positions is queried; block means are exact", flush=True)
     tag = part2_path(args.model, args.fill, args.seeds, args.tag).name
     out = {"model": args.model, "window": args.window, "fill": args.fill, "n_records": n,
            "keys": args.keys, "blocks": B, "per_block": R, "tau": args.tau,
-           "exhaustive": args.exhaustive, "instances": []}
+           "exhaustive": args.exhaustive, "strict": args.strict, "delta": args.delta, "instances": []}
 
     for j in range(args.instances):
         t0 = time.time()
