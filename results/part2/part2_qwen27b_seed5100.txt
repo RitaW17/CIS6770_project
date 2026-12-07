@@ -1,0 +1,22 @@
+parcc/Qwen: fill 0.99 = 21612 records (~259516 tokens); B=10 blocks x R=50 positions = 500 queries per instance; tau=0.15; seeds [5100]; keys=random
+(Hoeffding R for a guaranteed tester at this tau: 2131 per block; we use R=50 and check the measured block SE instead)
+  Gate 4 at fill 0.99: max |diff| over 5 repeated queries = 0
+    instance 1/1: 50/495 queries, 376s (about 56 min left)
+    instance 1/1: 100/495 queries, 729s (about 48 min left)
+    instance 1/1: 150/495 queries, 1054s (about 40 min left)
+    instance 1/1: 200/495 queries, 1346s (about 33 min left)
+    instance 1/1: 250/495 queries, 1601s (about 26 min left)
+    instance 1/1: 300/495 queries, 1825s (about 20 min left)
+    instance 1/1: 350/495 queries, 2002s (about 14 min left)
+    instance 1/1: 400/495 queries, 2137s (about 8 min left)
+    instance 1/1: 450/495 queries, 2222s (about 4 min left)
+    instance 1/1: 495/495 queries, 2253s (about 0 min left)
+  instance 1/1 (gold 'qualify'): REJECT, mean h 0.81, max SE 0.060 (G3 NO), 2294s
+    block means 0.95 0.73 0.49 0.49 0.80 0.92 0.93 0.95 0.92 0.90
+    witness: blocks [0, 1, 7] with means 0.95, 0.73, 0.95
+
+== Part 2: parcc/Qwen, fill 0.99 (21612 records), B=10, R=50, tau=0.15 ==
+   all instances: 1/1 rejected, rate 1.00, 95% Wilson [0.21, 1.00]
+ G3-ok instances: 0/0 rejected, rate nan, 95% Wilson [nan, nan]
+Gate 1 all ok: True; Gate 4: 0.0
+saved to /Users/arjianma/Desktop/CIS6770_project/results/part2/part2_parcc_Qwen_fill0.99_seeds5100.json

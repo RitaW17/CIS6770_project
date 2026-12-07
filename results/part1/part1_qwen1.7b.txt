@@ -1,0 +1,32 @@
+loading Qwen/Qwen3-1.7B on NVIDIA A100-SXM4-80GB in torch.bfloat16
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 4817.85it/s]
+[transformers] `past_key_values`/`cache_params` are deprecated. Use `cache` instead.
+local/qwen3-1.7b: 23716 single-token values; 11.00 tokens per record, 64 overhead; keys=random; 3 instances x 100 depths per length; B=10, tau=0.15
+/usr/local/lib/python3.13/dist-packages/transformers/utils/output_capturing.py:361: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `Qwen3Model.forward`. Use `cache` instead.
+  outputs = func(self, *args, **kwargs)
+  fill 0.06: instance 1/3 done (14s), mean h 0.68, wrong 26
+  fill 0.06: instance 2/3 done (22s), mean h 0.75, wrong 24
+  fill 0.06: instance 3/3 done (29s), mean h 0.84, wrong 16
+  fill 0.12: instance 1/3 done (17s), mean h 0.66, wrong 31
+  skipped seeds (unsuitable gold value): [{'seed': 5101, 'gold_value': 'yeni', 'reason': 'not an English word'}]
+  fill 0.12: instance 2/3 done (35s), mean h 0.58, wrong 39
+  skipped seeds (unsuitable gold value): [{'seed': 5102, 'gold_value': 'vatanda', 'reason': 'not an English word'}]
+  fill 0.12: instance 3/3 done (52s), mean h 0.53, wrong 44
+
+== Part 1 (dense, keys=random): local/qwen3-1.7b ==
+ fill  records   tokens   s/q  G1  mean h  G2  wrong    max SE  tau min  G3   binned  pt rej
+ 0.06      172     1956   0.1  ok    0.76  ok     66     0.154     0.46  NO      RRR    1.00
+      instance 1: block means 0.98 0.63 0.57 0.81 0.67 0.38 0.65 0.81 0.68 0.56
+      instance 2: block means 0.82 0.85 0.79 0.80 0.79 0.52 0.56 0.71 0.70 1.00
+      instance 3: block means 1.00 0.82 0.79 1.00 0.80 0.83 0.77 0.90 0.70 0.80
+ 0.12      351     3925   0.1  ok    0.59  ok    114     0.154     0.46  NO      RRR    1.00
+      instance 1: block means 0.91 0.51 0.45 0.56 0.60 0.49 0.57 0.68 0.90 0.86
+      instance 2: block means 0.83 0.87 0.81 0.24 0.22 0.73 0.71 0.63 0.36 0.37
+      instance 3: block means 1.00 0.47 0.08 0.09 0.23 0.54 0.63 0.66 0.76 0.80
+Gate 4 determinism: max |diff| over 5 repeated queries = 0
+binned: one letter per instance, R = binned tester rejects (V of margin tau/2 in the block means), a = accepts.
+pt rej = single-position tester (m=21, tau=0.1) reject rate, for comparison. max SE = largest standard error of a block mean (median over instances); tau min = 3 x max SE.
+
+wrong answers: 180; the record the model named shares a key prefix of length >= 3 with the gold key in 23 of 142
+
+saved to /content/CIS6770_project/results/part1/part1_local_qwen3-1.7b_random.json

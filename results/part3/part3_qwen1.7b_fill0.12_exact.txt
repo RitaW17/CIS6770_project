@@ -1,0 +1,51 @@
+== Part 3: local/qwen3-1.7b, fill 0.12 (351 records), B=10 x R=35, tau=0.15 ==
+  #    seed         gold mean h  block means                                                     shape     dec robust
+  1  209000      edition   0.32   0.42  0.02  0.00  0.01  0.03  0.02  0.21  0.56  0.94  1.00        V  reject yes
+  2    9001       hiding   0.91   1.00  0.91  0.83  0.77  0.82  0.94  0.97  0.98  0.93  0.95        V  reject yes
+  3  109002    cognitive   0.46   0.77  0.22  0.19  0.03  0.12  0.20  0.48  0.84  1.00  0.77        V  reject yes
+  4    9003   superclass   0.24   0.65  0.54  0.22  0.04  0.19  0.06  0.02  0.00  0.00  0.63        V  reject yes
+  5  109004 segmentation   0.34   0.62  0.27  0.29  0.34  0.26  0.12  0.40  0.43  0.40  0.24        V  reject yes
+  6    9005   occurrence   0.81   0.86  0.85  0.64  0.57  0.63  0.67  0.91  1.00  0.97  1.00        V  reject yes
+  7    9006    medicinal   0.72   0.82  0.68  0.58  0.56  0.26  0.41  0.93  0.97  1.00  1.00        V  reject yes
+  8    9007    community   0.56   0.98  0.54  0.28  0.67  0.60  0.16  0.37  0.53  0.79  0.67        V  reject yes
+  9  109008    precursor   0.29   0.65  0.09  0.00  0.08  0.06  0.14  0.53  0.38  0.24  0.77        V  reject yes
+ 10    9009       fierce   0.87   0.99  0.93  0.90  0.57  0.75  0.95  0.90  0.79  0.93  0.98        V  reject yes
+ 11    9010    festivals   0.76   0.57  0.69  0.61  0.64  0.69  0.84  0.67  0.97  0.97  1.00        V  reject yes
+ 12  109011   transports   0.30   0.84  0.39  0.42  0.11  0.11  0.04  0.26  0.14  0.19  0.45        V  reject yes
+ 13    9012       zipper   0.35   0.79  0.39  0.30  0.14  0.05  0.08  0.17  0.18  0.46  0.89        V  reject yes
+ 14    9013         lets   0.83   0.89  0.55  0.76  0.87  0.96  0.92  0.72  0.69  0.96  0.96        V  reject yes
+ 15  109014       seller   0.70   0.81  0.32  0.20  0.43  0.72  0.73  0.82  0.99  0.97  1.00        V  reject yes
+ 16    9015    bandwidth   0.71   1.00  0.66  0.78  0.58  0.38  0.44  0.81  0.81  0.84  0.82        V  reject yes
+ 17    9016         epic   0.60   0.78  0.54  0.17  0.38  0.37  0.64  0.67  0.64  0.87  0.92        V  reject yes
+ 18    9017      stained   0.77   0.91  0.59  0.68  0.66  0.76  0.82  0.65  0.67  0.94  1.00        V  reject yes
+ 19    9018      package   0.47   0.35  0.32  0.48  0.59  0.30  0.37  0.34  0.61  0.69  0.60        V  reject yes
+ 20    9019     altering   0.35   0.52  0.15  0.04  0.04  0.03  0.13  0.32  0.61  0.69  0.92        V  reject yes
+ 21    9020          lie   0.61   0.96  0.94  0.50  0.35  0.11  0.13  0.46  0.80  0.82  1.00        V  reject yes
+ 22    9021         dunk   0.96   1.00  1.00  0.93  0.88  1.00  0.93  0.95  1.00  1.00  0.92        V  reject yes
+ 23  209022    antivirus   0.63   0.88  0.81  0.19  0.18  0.30  0.38  0.89  0.78  1.00  0.89        V  reject yes
+ 24    9023       brings   0.38   0.60  0.51  0.15  0.05  0.00  0.03  0.09  0.47  0.87  0.99        V  reject yes
+ 25    9024      reforms   0.65   0.88  0.76  0.71  0.25  0.36  0.49  0.71  0.65  0.72  0.92        V  reject yes
+ 26    9025       agreed   0.86   0.90  0.76  0.76  0.96  0.97  0.91  0.73  0.77  0.91  0.92        V  reject yes
+ 27    9026      islands   0.48   0.74  0.13  0.11  0.09  0.23  0.43  0.70  0.83  0.63  0.91        V  reject yes
+ 28    9027        risen   0.35   0.74  0.18  0.07  0.06  0.17  0.14  0.12  0.30  0.78  0.96        V  reject yes
+ 29    9028    steadfast   0.72   1.00  0.87  0.41  0.50  0.48  0.67  0.47  0.89  0.96  0.92        V  reject yes
+ 30    9029         prod   0.66   0.99  0.80  0.59  0.58  0.51  0.44  0.58  0.62  0.78  0.71        V  reject yes
+ 31  109030     afforded   0.62   0.59  0.43  0.59  0.46  0.66  0.64  0.49  0.68  0.80  0.85        V  reject yes
+ 32    9031     widening   0.46   0.46  0.33  0.26  0.26  0.32  0.40  0.35  0.54  0.79  0.88        V  reject yes
+ 33    9032       palace   0.69   0.69  0.51  0.43  0.73  0.62  0.70  0.65  0.95  0.94  0.71        V  reject yes
+ 34  109033  extradition   0.66   0.96  0.82  0.40  0.46  0.31  0.46  0.58  0.61  0.98  0.97        V  reject yes
+ 35  209034        beats   0.94   1.00  1.00  0.91  0.87  0.81  0.87  0.97  1.00  1.00  0.97        V  reject yes
+ 36    9035        quake   0.71   0.94  0.94  0.69  0.45  0.26  0.37  0.78  0.71  0.99  0.97        V  reject yes
+ 37    9036      teaches   0.84   0.95  0.78  0.82  0.91  0.94  0.94  0.88  0.58  0.64  0.97        V  reject yes
+ 38    9037   specialist   0.42   0.43  0.03  0.06  0.07  0.34  0.43  0.66  0.62  0.67  0.89        V  reject yes
+ 39    9038      spacing   0.47   0.66  0.48  0.18  0.06  0.10  0.21  0.39  0.61  1.00  0.98        V  reject yes
+ 40    9039        lunch   0.81   0.89  0.83  0.84  0.75  0.80  0.54  0.94  0.98  0.87  0.70        V  reject yes
+
+single instances: 40/40 rejected = 1.00, 95% Wilson [0.91, 1.00]; robust 40/40, [0.91, 1.00]
+shapes: V 40
+average curve:  0.79  0.56  0.45  0.43  0.43  0.47  0.59  0.68  0.80  0.86
+  +/- SE      :  0.03  0.05  0.05  0.05  0.05  0.05  0.04  0.04  0.04  0.03
+  binned tester on the average: reject, witness blocks [0, 1, 9]; robust margin 0.208 (needs >= 0.075)
+
+2x2 cell (many = rejection rate >= 0.5): LITM happens on individual inputs
+saved to /content/CIS6770_project/results/part3/part3_local_qwen3-1.7b_fill0.12_exact.json and /content/CIS6770_project/results/part3/part3_local_qwen3-1.7b_fill0.12_exact_blocks.csv

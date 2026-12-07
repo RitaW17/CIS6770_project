@@ -1,0 +1,22 @@
+27B model (parcc/Qwen), strict run, gold key 487845 -> 'zipper', n = 21612
+  0-10% (start)              300 positions  <0.05    5  0.05-0.4    3  0.4-0.8   17  0.8-0.95  103  >0.95  172   median 0.96
+  60-70% (dip)               300 positions  <0.05   41  0.05-0.4   76  0.4-0.8  147  0.8-0.95   35  >0.95    1   median 0.52
+  90-100% (end)              300 positions  <0.05    0  0.05-0.4    2  0.4-0.8   75  0.8-0.95  157  >0.95   66   median 0.88
+  gold value is the top token at 78% of the 300 samples in the dip block
+  another token wins at 205 of 2797 distinct positions; 200 of these name a record in the prompt
+    'liberated'     128 = 62% (key 487843, at 8% depth)
+    'zip'            22 = 11% (key 719831, at 18% depth)
+    'phishing'       19 = 9% (key 488419, at 19% depth)
+    'sqlite'         12 = 6% (key 488862, at 85% depth)
+    'vaccination'     8 = 4% (key 487942, at 85% depth)
+  'liberated' wins most often when the gold record is in blocks [(1, 39), (6, 32)]
+  competing record precedes the gold record: 85%
+
+Small model (local/qwen3-1.7b), exhaustive run at 12% fill, 40 inputs, n = 351
+  first block               1400 positions  <0.05  217  0.05-0.4   61  0.4-0.8   48  0.8-0.95   56  >0.95 1018   median 1.00
+  each input's dip block    1400 positions  <0.05  839  0.05-0.4  103  0.4-0.8   77  0.8-0.95   74  >0.95  307   median 0.00
+  last block                1440 positions  <0.05  139  0.05-0.4   42  0.4-0.8   39  0.8-0.95   64  >0.95 1156   median 1.00
+  dip block: 60% of positions below 0.05, 22% above 0.95
+  Part 1 at 12% fill: 114 wrong answers, 96 name another record
+    probability of the wrong answer: median 0.78, above 0.9 in 39%
+    distance to the gold record: median 40 records; before the gold record 72%; key shares a 3-digit prefix with the gold key 24%
