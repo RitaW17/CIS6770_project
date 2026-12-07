@@ -1,2 +1,0 @@
-parcc/Qwen: 23716 single-token values; 9.01 tokens per record, 68 overhead; keys=random, near=0, format=compact; 2 instances x 100 depths per length; B=10, tau=0.15
-  fill 0.99: instance 1/2 done (468s), mean h 0.92, wrong 2

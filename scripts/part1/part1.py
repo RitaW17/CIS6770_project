@@ -8,8 +8,9 @@ Run from the repository root:
   PARCC (Qwen3.8-27B, 262k window):
     python3 scripts/part1/part1.py --model parcc/Qwen --window 262144 \
         --fills 0.25 0.99 --instances 3 | tee results/part1/part1_qwen27b.txt
-  Betty (Qwen3-1.7B, 32k window), inside scripts/betty/run_vllm_job.sh:
-    python3 scripts/part1/part1.py --model local/qwen3-1.7b --window 32768 ...
+  Colab GPU (Qwen3-1.7B, 32k window), see scripts/colab/small_model_colab.ipynb:
+    python3 scripts/colab/run_hf.py scripts/part1/part1.py --model local/qwen3-1.7b \
+        --window 32768 --fills 0.06 0.12 --instances 3 --grid 100 --workers 1
 
 Gates
   1 truncation   every depth of an instance has the same prompt_tokens, below the window

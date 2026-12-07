@@ -1,0 +1,462 @@
+loading Qwen/Qwen3-1.7B on NVIDIA L4 in torch.bfloat16
+local/qwen3-1.7b: fill 0.12 = 351 records (~3925 tokens); B=10 blocks x R=50 positions = 500 queries per instance; tau=0.15; seeds [9000, 9001, 9002, 9003, 9004, 9005, 9006, 9007, 9008, 9009, 9010, 9011, 9012, 9013, 9014, 9015, 9016, 9017, 9018, 9019, 9020, 9021, 9022, 9023, 9024, 9025, 9026, 9027, 9028, 9029, 9030, 9031, 9032, 9033, 9034, 9035, 9036, 9037, 9038, 9039]; keys=random
+(Hoeffding R for a guaranteed tester at this tau: 2131 per block; we use R=50 and check the measured block SE instead)
+exhaustive: every one of the 351 positions is queried; block means are exact
+  skipped seeds (unsuitable gold value): [{'seed': 9000, 'gold_value': 'intermitt', 'reason': 'not an English word'}, {'seed': 109000, 'gold_value': 'septembre', 'reason': 'not an English word'}]
+  Gate 4 at fill 0.12: max |diff| over 5 repeated queries = 0
+    instance 1/40: 50/351 queries, 4s (about 0 min left)
+    instance 1/40: 100/351 queries, 8s (about 0 min left)
+    instance 1/40: 150/351 queries, 11s (about 0 min left)
+    instance 1/40: 200/351 queries, 18s (about 0 min left)
+    instance 1/40: 250/351 queries, 22s (about 0 min left)
+    instance 1/40: 300/351 queries, 27s (about 0 min left)
+    instance 1/40: 350/351 queries, 31s (about 0 min left)
+    instance 1/40: 351/351 queries, 31s (about 0 min left)
+  instance 1/40 (gold 'edition'): REJECT (robust), mean h 0.32, max SE 0.000 (G3 ok), 35s
+    block means 0.42 0.02 0.00 0.01 0.03 0.02 0.21 0.56 0.94 1.00
+    witness: blocks [0, 1, 9] with means 0.42, 0.02, 1.00
+    instance 2/40: 50/351 queries, 5s (about 0 min left)
+    instance 2/40: 100/351 queries, 10s (about 0 min left)
+    instance 2/40: 150/351 queries, 15s (about 0 min left)
+    instance 2/40: 200/351 queries, 20s (about 0 min left)
+    instance 2/40: 250/351 queries, 24s (about 0 min left)
+    instance 2/40: 300/351 queries, 28s (about 0 min left)
+    instance 2/40: 350/351 queries, 33s (about 0 min left)
+    instance 2/40: 351/351 queries, 34s (about 0 min left)
+  instance 2/40 (gold 'hiding'): REJECT (robust), mean h 0.91, max SE 0.000 (G3 ok), 34s
+    block means 1.00 0.91 0.83 0.77 0.82 0.94 0.97 0.98 0.93 0.95
+    witness: blocks [0, 2, 7] with means 1.00, 0.83, 0.98
+  skipped seeds (unsuitable gold value): [{'seed': 9002, 'gold_value': 'tha', 'reason': 'not an English word'}]
+    instance 3/40: 50/351 queries, 2s (about 0 min left)
+    instance 3/40: 100/351 queries, 7s (about 0 min left)
+    instance 3/40: 150/351 queries, 12s (about 0 min left)
+    instance 3/40: 200/351 queries, 17s (about 0 min left)
+    instance 3/40: 250/351 queries, 22s (about 0 min left)
+    instance 3/40: 300/351 queries, 29s (about 0 min left)
+    instance 3/40: 350/351 queries, 34s (about 0 min left)
+    instance 3/40: 351/351 queries, 35s (about 0 min left)
+  instance 3/40 (gold 'cognitive'): REJECT (robust), mean h 0.46, max SE 0.000 (G3 ok), 35s
+    block means 0.77 0.22 0.19 0.03 0.12 0.20 0.48 0.84 1.00 0.77
+    witness: blocks [0, 1, 8] with means 0.77, 0.22, 1.00
+    instance 4/40: 50/351 queries, 4s (about 0 min left)
+    instance 4/40: 100/351 queries, 11s (about 0 min left)
+    instance 4/40: 150/351 queries, 17s (about 0 min left)
+    instance 4/40: 200/351 queries, 24s (about 0 min left)
+    instance 4/40: 250/351 queries, 31s (about 0 min left)
+    instance 4/40: 300/351 queries, 34s (about 0 min left)
+    instance 4/40: 350/351 queries, 40s (about 0 min left)
+    instance 4/40: 351/351 queries, 40s (about 0 min left)
+  instance 4/40 (gold 'superclass'): REJECT (robust), mean h 0.24, max SE 0.000 (G3 ok), 40s
+    block means 0.65 0.54 0.22 0.04 0.19 0.06 0.02 0.00 0.00 0.63
+    witness: blocks [0, 1, 9] with means 0.65, 0.54, 0.63
+  skipped seeds (unsuitable gold value): [{'seed': 9004, 'gold_value': 'philanth', 'reason': 'not an English word'}]
+    instance 5/40: 50/351 queries, 3s (about 0 min left)
+    instance 5/40: 100/351 queries, 8s (about 0 min left)
+    instance 5/40: 150/351 queries, 16s (about 0 min left)
+    instance 5/40: 200/351 queries, 21s (about 0 min left)
+    instance 5/40: 250/351 queries, 27s (about 0 min left)
+    instance 5/40: 300/351 queries, 34s (about 0 min left)
+    instance 5/40: 350/351 queries, 38s (about 0 min left)
+    instance 5/40: 351/351 queries, 38s (about 0 min left)
+  instance 5/40 (gold 'segmentation'): REJECT (robust), mean h 0.34, max SE 0.000 (G3 ok), 38s
+    block means 0.62 0.27 0.29 0.34 0.26 0.12 0.40 0.43 0.40 0.24
+    witness: blocks [0, 1, 7] with means 0.62, 0.27, 0.43
+    instance 6/40: 50/351 queries, 4s (about 0 min left)
+    instance 6/40: 100/351 queries, 8s (about 0 min left)
+    instance 6/40: 150/351 queries, 16s (about 0 min left)
+    instance 6/40: 200/351 queries, 22s (about 0 min left)
+    instance 6/40: 250/351 queries, 27s (about 0 min left)
+    instance 6/40: 300/351 queries, 32s (about 0 min left)
+    instance 6/40: 350/351 queries, 37s (about 0 min left)
+    instance 6/40: 351/351 queries, 37s (about 0 min left)
+  instance 6/40 (gold 'occurrence'): REJECT (robust), mean h 0.81, max SE 0.000 (G3 ok), 37s
+    block means 0.86 0.85 0.64 0.57 0.63 0.67 0.91 1.00 0.97 1.00
+    witness: blocks [0, 2, 7] with means 0.86, 0.64, 1.00
+    instance 7/40: 50/351 queries, 4s (about 0 min left)
+    instance 7/40: 100/351 queries, 11s (about 0 min left)
+    instance 7/40: 150/351 queries, 16s (about 0 min left)
+    instance 7/40: 200/351 queries, 21s (about 0 min left)
+    instance 7/40: 250/351 queries, 24s (about 0 min left)
+    instance 7/40: 300/351 queries, 28s (about 0 min left)
+    instance 7/40: 350/351 queries, 32s (about 0 min left)
+    instance 7/40: 351/351 queries, 32s (about 0 min left)
+  instance 7/40 (gold 'medicinal'): REJECT (robust), mean h 0.72, max SE 0.000 (G3 ok), 32s
+    block means 0.82 0.68 0.58 0.56 0.26 0.41 0.93 0.97 1.00 1.00
+    witness: blocks [0, 1, 9] with means 0.82, 0.68, 1.00
+    instance 8/40: 50/351 queries, 3s (about 0 min left)
+    instance 8/40: 100/351 queries, 9s (about 0 min left)
+    instance 8/40: 150/351 queries, 14s (about 0 min left)
+    instance 8/40: 200/351 queries, 21s (about 0 min left)
+    instance 8/40: 250/351 queries, 26s (about 0 min left)
+    instance 8/40: 300/351 queries, 32s (about 0 min left)
+    instance 8/40: 350/351 queries, 39s (about 0 min left)
+    instance 8/40: 351/351 queries, 40s (about 0 min left)
+  instance 8/40 (gold 'community'): REJECT (robust), mean h 0.56, max SE 0.000 (G3 ok), 40s
+    block means 0.98 0.54 0.28 0.67 0.60 0.16 0.37 0.53 0.79 0.67
+    witness: blocks [0, 1, 8] with means 0.98, 0.54, 0.79
+  skipped seeds (unsuitable gold value): [{'seed': 9008, 'gold_value': 'persone', 'reason': 'not an English word'}]
+    instance 9/40: 50/351 queries, 4s (about 0 min left)
+    instance 9/40: 100/351 queries, 9s (about 0 min left)
+    instance 9/40: 150/351 queries, 11s (about 0 min left)
+    instance 9/40: 200/351 queries, 16s (about 0 min left)
+    instance 9/40: 250/351 queries, 22s (about 0 min left)
+    instance 9/40: 300/351 queries, 28s (about 0 min left)
+    instance 9/40: 350/351 queries, 33s (about 0 min left)
+    instance 9/40: 351/351 queries, 34s (about 0 min left)
+  instance 9/40 (gold 'precursor'): REJECT (robust), mean h 0.29, max SE 0.000 (G3 ok), 34s
+    block means 0.65 0.09 0.00 0.08 0.06 0.14 0.53 0.38 0.24 0.77
+    witness: blocks [0, 1, 9] with means 0.65, 0.09, 0.77
+    instance 10/40: 50/351 queries, 3s (about 0 min left)
+    instance 10/40: 100/351 queries, 10s (about 0 min left)
+    instance 10/40: 150/351 queries, 15s (about 0 min left)
+    instance 10/40: 200/351 queries, 19s (about 0 min left)
+    instance 10/40: 250/351 queries, 24s (about 0 min left)
+    instance 10/40: 300/351 queries, 28s (about 0 min left)
+    instance 10/40: 350/351 queries, 32s (about 0 min left)
+    instance 10/40: 351/351 queries, 33s (about 0 min left)
+  instance 10/40 (gold 'fierce'): REJECT (robust), mean h 0.87, max SE 0.000 (G3 ok), 33s
+    block means 0.99 0.93 0.90 0.57 0.75 0.95 0.90 0.79 0.93 0.98
+    witness: blocks [0, 2, 9] with means 0.99, 0.90, 0.98
+    instance 11/40: 50/351 queries, 4s (about 0 min left)
+    instance 11/40: 100/351 queries, 10s (about 0 min left)
+    instance 11/40: 150/351 queries, 15s (about 0 min left)
+    instance 11/40: 200/351 queries, 20s (about 0 min left)
+    instance 11/40: 250/351 queries, 25s (about 0 min left)
+    instance 11/40: 300/351 queries, 30s (about 0 min left)
+    instance 11/40: 350/351 queries, 35s (about 0 min left)
+    instance 11/40: 351/351 queries, 35s (about 0 min left)
+  instance 11/40 (gold 'festivals'): REJECT (robust), mean h 0.76, max SE 0.000 (G3 ok), 35s
+    block means 0.57 0.69 0.61 0.64 0.69 0.84 0.67 0.97 0.97 1.00
+    witness: blocks [1, 2, 9] with means 0.69, 0.61, 1.00
+  skipped seeds (unsuitable gold value): [{'seed': 9011, 'gold_value': 'xmlns', 'reason': 'not an English word'}]
+    instance 12/40: 50/351 queries, 4s (about 0 min left)
+    instance 12/40: 100/351 queries, 11s (about 0 min left)
+    instance 12/40: 150/351 queries, 18s (about 0 min left)
+    instance 12/40: 200/351 queries, 23s (about 0 min left)
+    instance 12/40: 250/351 queries, 30s (about 0 min left)
+    instance 12/40: 300/351 queries, 34s (about 0 min left)
+    instance 12/40: 350/351 queries, 40s (about 0 min left)
+    instance 12/40: 351/351 queries, 40s (about 0 min left)
+  instance 12/40 (gold 'transports'): REJECT (robust), mean h 0.30, max SE 0.000 (G3 ok), 40s
+    block means 0.84 0.39 0.42 0.11 0.11 0.04 0.26 0.14 0.19 0.45
+    witness: blocks [0, 3, 9] with means 0.84, 0.11, 0.45
+    instance 13/40: 50/351 queries, 5s (about 1 min left)
+    instance 13/40: 100/351 queries, 8s (about 0 min left)
+    instance 13/40: 150/351 queries, 15s (about 0 min left)
+    instance 13/40: 200/351 queries, 21s (about 0 min left)
+    instance 13/40: 250/351 queries, 27s (about 0 min left)
+    instance 13/40: 300/351 queries, 32s (about 0 min left)
+    instance 13/40: 350/351 queries, 37s (about 0 min left)
+    instance 13/40: 351/351 queries, 38s (about 0 min left)
+  instance 13/40 (gold 'zipper'): REJECT (robust), mean h 0.35, max SE 0.000 (G3 ok), 38s
+    block means 0.79 0.39 0.30 0.14 0.05 0.08 0.17 0.18 0.46 0.89
+    witness: blocks [0, 1, 9] with means 0.79, 0.39, 0.89
+    instance 14/40: 50/351 queries, 3s (about 0 min left)
+    instance 14/40: 100/351 queries, 8s (about 0 min left)
+    instance 14/40: 150/351 queries, 13s (about 0 min left)
+    instance 14/40: 200/351 queries, 18s (about 0 min left)
+    instance 14/40: 250/351 queries, 22s (about 0 min left)
+    instance 14/40: 300/351 queries, 26s (about 0 min left)
+    instance 14/40: 350/351 queries, 32s (about 0 min left)
+    instance 14/40: 351/351 queries, 33s (about 0 min left)
+  instance 14/40 (gold 'lets'): REJECT (robust), mean h 0.83, max SE 0.000 (G3 ok), 33s
+    block means 0.89 0.55 0.76 0.87 0.96 0.92 0.72 0.69 0.96 0.96
+    witness: blocks [0, 1, 4] with means 0.89, 0.55, 0.96
+  skipped seeds (unsuitable gold value): [{'seed': 9014, 'gold_value': 'pred', 'reason': 'not an English word'}]
+    instance 15/40: 50/351 queries, 4s (about 0 min left)
+    instance 15/40: 100/351 queries, 9s (about 0 min left)
+    instance 15/40: 150/351 queries, 13s (about 0 min left)
+    instance 15/40: 200/351 queries, 18s (about 0 min left)
+    instance 15/40: 250/351 queries, 21s (about 0 min left)
+    instance 15/40: 300/351 queries, 27s (about 0 min left)
+    instance 15/40: 350/351 queries, 34s (about 0 min left)
+    instance 15/40: 351/351 queries, 34s (about 0 min left)
+  instance 15/40 (gold 'seller'): REJECT (robust), mean h 0.70, max SE 0.000 (G3 ok), 34s
+    block means 0.81 0.32 0.20 0.43 0.72 0.73 0.82 0.99 0.97 1.00
+    witness: blocks [0, 1, 9] with means 0.81, 0.32, 1.00
+    instance 16/40: 50/351 queries, 6s (about 1 min left)
+    instance 16/40: 100/351 queries, 10s (about 0 min left)
+    instance 16/40: 150/351 queries, 14s (about 0 min left)
+    instance 16/40: 200/351 queries, 19s (about 0 min left)
+    instance 16/40: 250/351 queries, 24s (about 0 min left)
+    instance 16/40: 300/351 queries, 29s (about 0 min left)
+    instance 16/40: 350/351 queries, 35s (about 0 min left)
+    instance 16/40: 351/351 queries, 36s (about 0 min left)
+  instance 16/40 (gold 'bandwidth'): REJECT (robust), mean h 0.71, max SE 0.000 (G3 ok), 36s
+    block means 1.00 0.66 0.78 0.58 0.38 0.44 0.81 0.81 0.84 0.82
+    witness: blocks [0, 1, 8] with means 1.00, 0.66, 0.84
+    instance 17/40: 50/351 queries, 3s (about 0 min left)
+    instance 17/40: 100/351 queries, 8s (about 0 min left)
+    instance 17/40: 150/351 queries, 14s (about 0 min left)
+    instance 17/40: 200/351 queries, 19s (about 0 min left)
+    instance 17/40: 250/351 queries, 23s (about 0 min left)
+    instance 17/40: 300/351 queries, 29s (about 0 min left)
+    instance 17/40: 350/351 queries, 33s (about 0 min left)
+    instance 17/40: 351/351 queries, 33s (about 0 min left)
+  instance 17/40 (gold 'epic'): REJECT (robust), mean h 0.60, max SE 0.000 (G3 ok), 33s
+    block means 0.78 0.54 0.17 0.38 0.37 0.64 0.67 0.64 0.87 0.92
+    witness: blocks [0, 1, 9] with means 0.78, 0.54, 0.92
+    instance 18/40: 50/351 queries, 5s (about 0 min left)
+    instance 18/40: 100/351 queries, 12s (about 1 min left)
+    instance 18/40: 150/351 queries, 17s (about 0 min left)
+    instance 18/40: 200/351 queries, 22s (about 0 min left)
+    instance 18/40: 250/351 queries, 26s (about 0 min left)
+    instance 18/40: 300/351 queries, 30s (about 0 min left)
+    instance 18/40: 350/351 queries, 34s (about 0 min left)
+    instance 18/40: 351/351 queries, 35s (about 0 min left)
+  instance 18/40 (gold 'stained'): REJECT (robust), mean h 0.77, max SE 0.000 (G3 ok), 35s
+    block means 0.91 0.59 0.68 0.66 0.76 0.82 0.65 0.67 0.94 1.00
+    witness: blocks [0, 1, 9] with means 0.91, 0.59, 1.00
+    instance 19/40: 50/351 queries, 4s (about 0 min left)
+    instance 19/40: 100/351 queries, 8s (about 0 min left)
+    instance 19/40: 150/351 queries, 12s (about 0 min left)
+    instance 19/40: 200/351 queries, 19s (about 0 min left)
+    instance 19/40: 250/351 queries, 26s (about 0 min left)
+    instance 19/40: 300/351 queries, 30s (about 0 min left)
+    instance 19/40: 350/351 queries, 35s (about 0 min left)
+    instance 19/40: 351/351 queries, 36s (about 0 min left)
+  instance 19/40 (gold 'package'): REJECT (robust), mean h 0.47, max SE 0.000 (G3 ok), 36s
+    block means 0.35 0.32 0.48 0.59 0.30 0.37 0.34 0.61 0.69 0.60
+    witness: blocks [3, 4, 8] with means 0.59, 0.30, 0.69
+    instance 20/40: 50/351 queries, 3s (about 0 min left)
+    instance 20/40: 100/351 queries, 9s (about 0 min left)
+    instance 20/40: 150/351 queries, 11s (about 0 min left)
+    instance 20/40: 200/351 queries, 17s (about 0 min left)
+    instance 20/40: 250/351 queries, 22s (about 0 min left)
+    instance 20/40: 300/351 queries, 29s (about 0 min left)
+    instance 20/40: 350/351 queries, 33s (about 0 min left)
+    instance 20/40: 351/351 queries, 33s (about 0 min left)
+  instance 20/40 (gold 'altering'): REJECT (robust), mean h 0.35, max SE 0.000 (G3 ok), 33s
+    block means 0.52 0.15 0.04 0.04 0.03 0.13 0.32 0.61 0.69 0.92
+    witness: blocks [0, 1, 9] with means 0.52, 0.15, 0.92
+    instance 21/40: 50/351 queries, 6s (about 1 min left)
+    instance 21/40: 100/351 queries, 10s (about 0 min left)
+    instance 21/40: 150/351 queries, 17s (about 0 min left)
+    instance 21/40: 200/351 queries, 21s (about 0 min left)
+    instance 21/40: 250/351 queries, 26s (about 0 min left)
+    instance 21/40: 300/351 queries, 31s (about 0 min left)
+    instance 21/40: 350/351 queries, 37s (about 0 min left)
+    instance 21/40: 351/351 queries, 37s (about 0 min left)
+  instance 21/40 (gold 'lie'): REJECT (robust), mean h 0.61, max SE 0.000 (G3 ok), 37s
+    block means 0.96 0.94 0.50 0.35 0.11 0.13 0.46 0.80 0.82 1.00
+    witness: blocks [0, 2, 9] with means 0.96, 0.50, 1.00
+    instance 22/40: 50/351 queries, 3s (about 0 min left)
+    instance 22/40: 100/351 queries, 7s (about 0 min left)
+    instance 22/40: 150/351 queries, 11s (about 0 min left)
+    instance 22/40: 200/351 queries, 14s (about 0 min left)
+    instance 22/40: 250/351 queries, 19s (about 0 min left)
+    instance 22/40: 300/351 queries, 21s (about 0 min left)
+    instance 22/40: 350/351 queries, 25s (about 0 min left)
+    instance 22/40: 351/351 queries, 26s (about 0 min left)
+  instance 22/40 (gold 'dunk'): REJECT (robust), mean h 0.96, max SE 0.000 (G3 ok), 26s
+    block means 1.00 1.00 0.93 0.88 1.00 0.93 0.95 1.00 1.00 0.92
+    witness: blocks [0, 3, 7] with means 1.00, 0.88, 1.00
+  skipped seeds (unsuitable gold value): [{'seed': 9022, 'gold_value': 'ifdef', 'reason': 'not an English word'}, {'seed': 109022, 'gold_value': 'atol', 'reason': 'not an English word'}]
+    instance 23/40: 50/351 queries, 4s (about 0 min left)
+    instance 23/40: 100/351 queries, 9s (about 0 min left)
+    instance 23/40: 150/351 queries, 12s (about 0 min left)
+    instance 23/40: 200/351 queries, 17s (about 0 min left)
+    instance 23/40: 250/351 queries, 20s (about 0 min left)
+    instance 23/40: 300/351 queries, 24s (about 0 min left)
+    instance 23/40: 350/351 queries, 29s (about 0 min left)
+    instance 23/40: 351/351 queries, 29s (about 0 min left)
+  instance 23/40 (gold 'antivirus'): REJECT (robust), mean h 0.63, max SE 0.000 (G3 ok), 30s
+    block means 0.88 0.81 0.19 0.18 0.30 0.38 0.89 0.78 1.00 0.89
+    witness: blocks [0, 2, 8] with means 0.88, 0.19, 1.00
+    instance 24/40: 50/351 queries, 2s (about 0 min left)
+    instance 24/40: 100/351 queries, 6s (about 0 min left)
+    instance 24/40: 150/351 queries, 11s (about 0 min left)
+    instance 24/40: 200/351 queries, 14s (about 0 min left)
+    instance 24/40: 250/351 queries, 19s (about 0 min left)
+    instance 24/40: 300/351 queries, 24s (about 0 min left)
+    instance 24/40: 350/351 queries, 29s (about 0 min left)
+    instance 24/40: 351/351 queries, 30s (about 0 min left)
+  instance 24/40 (gold 'brings'): REJECT (robust), mean h 0.38, max SE 0.000 (G3 ok), 30s
+    block means 0.60 0.51 0.15 0.05 0.00 0.03 0.09 0.47 0.87 0.99
+    witness: blocks [0, 1, 9] with means 0.60, 0.51, 0.99
+    instance 25/40: 50/351 queries, 5s (about 0 min left)
+    instance 25/40: 100/351 queries, 11s (about 0 min left)
+    instance 25/40: 150/351 queries, 19s (about 0 min left)
+    instance 25/40: 200/351 queries, 24s (about 0 min left)
+    instance 25/40: 250/351 queries, 30s (about 0 min left)
+    instance 25/40: 300/351 queries, 38s (about 0 min left)
+    instance 25/40: 350/351 queries, 43s (about 0 min left)
+    instance 25/40: 351/351 queries, 44s (about 0 min left)
+  instance 25/40 (gold 'reforms'): REJECT (robust), mean h 0.65, max SE 0.000 (G3 ok), 44s
+    block means 0.88 0.76 0.71 0.25 0.36 0.49 0.71 0.65 0.72 0.92
+    witness: blocks [0, 1, 9] with means 0.88, 0.76, 0.92
+    instance 26/40: 50/351 queries, 4s (about 0 min left)
+    instance 26/40: 100/351 queries, 7s (about 0 min left)
+    instance 26/40: 150/351 queries, 10s (about 0 min left)
+    instance 26/40: 200/351 queries, 14s (about 0 min left)
+    instance 26/40: 250/351 queries, 17s (about 0 min left)
+    instance 26/40: 300/351 queries, 22s (about 0 min left)
+    instance 26/40: 350/351 queries, 26s (about 0 min left)
+    instance 26/40: 351/351 queries, 26s (about 0 min left)
+  instance 26/40 (gold 'agreed'): REJECT (robust), mean h 0.86, max SE 0.000 (G3 ok), 27s
+    block means 0.90 0.76 0.76 0.96 0.97 0.91 0.73 0.77 0.91 0.92
+    witness: blocks [0, 1, 4] with means 0.90, 0.76, 0.97
+    instance 27/40: 50/351 queries, 5s (about 0 min left)
+    instance 27/40: 100/351 queries, 8s (about 0 min left)
+    instance 27/40: 150/351 queries, 13s (about 0 min left)
+    instance 27/40: 200/351 queries, 18s (about 0 min left)
+    instance 27/40: 250/351 queries, 21s (about 0 min left)
+    instance 27/40: 300/351 queries, 25s (about 0 min left)
+    instance 27/40: 350/351 queries, 29s (about 0 min left)
+    instance 27/40: 351/351 queries, 29s (about 0 min left)
+  instance 27/40 (gold 'islands'): REJECT (robust), mean h 0.48, max SE 0.000 (G3 ok), 29s
+    block means 0.74 0.13 0.11 0.09 0.23 0.43 0.70 0.83 0.63 0.91
+    witness: blocks [0, 1, 9] with means 0.74, 0.13, 0.91
+    instance 28/40: 50/351 queries, 5s (about 1 min left)
+    instance 28/40: 100/351 queries, 10s (about 0 min left)
+    instance 28/40: 150/351 queries, 15s (about 0 min left)
+    instance 28/40: 200/351 queries, 19s (about 0 min left)
+    instance 28/40: 250/351 queries, 24s (about 0 min left)
+    instance 28/40: 300/351 queries, 31s (about 0 min left)
+    instance 28/40: 350/351 queries, 37s (about 0 min left)
+    instance 28/40: 351/351 queries, 38s (about 0 min left)
+  instance 28/40 (gold 'risen'): REJECT (robust), mean h 0.35, max SE 0.000 (G3 ok), 38s
+    block means 0.74 0.18 0.07 0.06 0.17 0.14 0.12 0.30 0.78 0.96
+    witness: blocks [0, 1, 9] with means 0.74, 0.18, 0.96
+    instance 29/40: 50/351 queries, 3s (about 0 min left)
+    instance 29/40: 100/351 queries, 7s (about 0 min left)
+    instance 29/40: 150/351 queries, 11s (about 0 min left)
+    instance 29/40: 200/351 queries, 15s (about 0 min left)
+    instance 29/40: 250/351 queries, 20s (about 0 min left)
+    instance 29/40: 300/351 queries, 23s (about 0 min left)
+    instance 29/40: 350/351 queries, 29s (about 0 min left)
+    instance 29/40: 351/351 queries, 29s (about 0 min left)
+  instance 29/40 (gold 'steadfast'): REJECT (robust), mean h 0.72, max SE 0.000 (G3 ok), 30s
+    block means 1.00 0.87 0.41 0.50 0.48 0.67 0.47 0.89 0.96 0.92
+    witness: blocks [0, 1, 8] with means 1.00, 0.87, 0.96
+    instance 30/40: 50/351 queries, 2s (about 0 min left)
+    instance 30/40: 100/351 queries, 6s (about 0 min left)
+    instance 30/40: 150/351 queries, 10s (about 0 min left)
+    instance 30/40: 200/351 queries, 16s (about 0 min left)
+    instance 30/40: 250/351 queries, 21s (about 0 min left)
+    instance 30/40: 300/351 queries, 26s (about 0 min left)
+    instance 30/40: 350/351 queries, 32s (about 0 min left)
+    instance 30/40: 351/351 queries, 33s (about 0 min left)
+  instance 30/40 (gold 'prod'): REJECT (robust), mean h 0.66, max SE 0.000 (G3 ok), 33s
+    block means 0.99 0.80 0.59 0.58 0.51 0.44 0.58 0.62 0.78 0.71
+    witness: blocks [0, 2, 8] with means 0.99, 0.59, 0.78
+  skipped seeds (unsuitable gold value): [{'seed': 9030, 'gold_value': 'maison', 'reason': 'not an English word'}]
+    instance 31/40: 50/351 queries, 4s (about 0 min left)
+    instance 31/40: 100/351 queries, 8s (about 0 min left)
+    instance 31/40: 150/351 queries, 17s (about 0 min left)
+    instance 31/40: 200/351 queries, 22s (about 0 min left)
+    instance 31/40: 250/351 queries, 29s (about 0 min left)
+    instance 31/40: 300/351 queries, 32s (about 0 min left)
+    instance 31/40: 350/351 queries, 39s (about 0 min left)
+    instance 31/40: 351/351 queries, 39s (about 0 min left)
+  instance 31/40 (gold 'afforded'): REJECT (robust), mean h 0.62, max SE 0.000 (G3 ok), 39s
+    block means 0.59 0.43 0.59 0.46 0.66 0.64 0.49 0.68 0.80 0.85
+    witness: blocks [0, 1, 9] with means 0.59, 0.43, 0.85
+    instance 32/40: 50/351 queries, 5s (about 0 min left)
+    instance 32/40: 100/351 queries, 9s (about 0 min left)
+    instance 32/40: 150/351 queries, 15s (about 0 min left)
+    instance 32/40: 200/351 queries, 24s (about 0 min left)
+    instance 32/40: 250/351 queries, 30s (about 0 min left)
+    instance 32/40: 300/351 queries, 38s (about 0 min left)
+    instance 32/40: 350/351 queries, 46s (about 0 min left)
+    instance 32/40: 351/351 queries, 46s (about 0 min left)
+  instance 32/40 (gold 'widening'): REJECT (robust), mean h 0.46, max SE 0.000 (G3 ok), 46s
+    block means 0.46 0.33 0.26 0.26 0.32 0.40 0.35 0.54 0.79 0.88
+    witness: blocks [0, 1, 9] with means 0.46, 0.33, 0.88
+    instance 33/40: 50/351 queries, 3s (about 0 min left)
+    instance 33/40: 100/351 queries, 7s (about 0 min left)
+    instance 33/40: 150/351 queries, 12s (about 0 min left)
+    instance 33/40: 200/351 queries, 17s (about 0 min left)
+    instance 33/40: 250/351 queries, 20s (about 0 min left)
+    instance 33/40: 300/351 queries, 26s (about 0 min left)
+    instance 33/40: 350/351 queries, 32s (about 0 min left)
+    instance 33/40: 351/351 queries, 32s (about 0 min left)
+  instance 33/40 (gold 'palace'): REJECT (robust), mean h 0.69, max SE 0.000 (G3 ok), 32s
+    block means 0.69 0.51 0.43 0.73 0.62 0.70 0.65 0.95 0.94 0.71
+    witness: blocks [0, 1, 7] with means 0.69, 0.51, 0.95
+  skipped seeds (unsuitable gold value): [{'seed': 9033, 'gold_value': 'cuerpo', 'reason': 'not an English word'}]
+    instance 34/40: 50/351 queries, 4s (about 0 min left)
+    instance 34/40: 100/351 queries, 10s (about 0 min left)
+    instance 34/40: 150/351 queries, 16s (about 0 min left)
+    instance 34/40: 200/351 queries, 20s (about 0 min left)
+    instance 34/40: 250/351 queries, 25s (about 0 min left)
+    instance 34/40: 300/351 queries, 29s (about 0 min left)
+    instance 34/40: 350/351 queries, 33s (about 0 min left)
+    instance 34/40: 351/351 queries, 34s (about 0 min left)
+  instance 34/40 (gold 'extradition'): REJECT (robust), mean h 0.66, max SE 0.000 (G3 ok), 34s
+    block means 0.96 0.82 0.40 0.46 0.31 0.46 0.58 0.61 0.98 0.97
+    witness: blocks [0, 1, 8] with means 0.96, 0.82, 0.98
+  skipped seeds (unsuitable gold value): [{'seed': 9034, 'gold_value': 'cinemat', 'reason': 'not an English word'}, {'seed': 109034, 'gold_value': 'nen', 'reason': 'not an English word'}]
+    instance 35/40: 50/351 queries, 3s (about 0 min left)
+    instance 35/40: 100/351 queries, 7s (about 0 min left)
+    instance 35/40: 150/351 queries, 10s (about 0 min left)
+    instance 35/40: 200/351 queries, 15s (about 0 min left)
+    instance 35/40: 250/351 queries, 19s (about 0 min left)
+    instance 35/40: 300/351 queries, 23s (about 0 min left)
+    instance 35/40: 350/351 queries, 28s (about 0 min left)
+    instance 35/40: 351/351 queries, 28s (about 0 min left)
+  instance 35/40 (gold 'beats'): REJECT (robust), mean h 0.94, max SE 0.000 (G3 ok), 28s
+    block means 1.00 1.00 0.91 0.87 0.81 0.87 0.97 1.00 1.00 0.97
+    witness: blocks [0, 2, 7] with means 1.00, 0.91, 1.00
+    instance 36/40: 50/351 queries, 4s (about 0 min left)
+    instance 36/40: 100/351 queries, 9s (about 0 min left)
+    instance 36/40: 150/351 queries, 15s (about 0 min left)
+    instance 36/40: 200/351 queries, 20s (about 0 min left)
+    instance 36/40: 250/351 queries, 22s (about 0 min left)
+    instance 36/40: 300/351 queries, 26s (about 0 min left)
+    instance 36/40: 350/351 queries, 31s (about 0 min left)
+    instance 36/40: 351/351 queries, 32s (about 0 min left)
+  instance 36/40 (gold 'quake'): REJECT (robust), mean h 0.71, max SE 0.000 (G3 ok), 32s
+    block means 0.94 0.94 0.69 0.45 0.26 0.37 0.78 0.71 0.99 0.97
+    witness: blocks [0, 2, 8] with means 0.94, 0.69, 0.99
+    instance 37/40: 50/351 queries, 6s (about 1 min left)
+    instance 37/40: 100/351 queries, 10s (about 0 min left)
+    instance 37/40: 150/351 queries, 14s (about 0 min left)
+    instance 37/40: 200/351 queries, 19s (about 0 min left)
+    instance 37/40: 250/351 queries, 23s (about 0 min left)
+    instance 37/40: 300/351 queries, 28s (about 0 min left)
+    instance 37/40: 350/351 queries, 33s (about 0 min left)
+    instance 37/40: 351/351 queries, 33s (about 0 min left)
+  instance 37/40 (gold 'teaches'): REJECT (robust), mean h 0.84, max SE 0.000 (G3 ok), 33s
+    block means 0.95 0.78 0.82 0.91 0.94 0.94 0.88 0.58 0.64 0.97
+    witness: blocks [0, 1, 9] with means 0.95, 0.78, 0.97
+    instance 38/40: 50/351 queries, 4s (about 0 min left)
+    instance 38/40: 100/351 queries, 8s (about 0 min left)
+    instance 38/40: 150/351 queries, 12s (about 0 min left)
+    instance 38/40: 200/351 queries, 15s (about 0 min left)
+    instance 38/40: 250/351 queries, 22s (about 0 min left)
+    instance 38/40: 300/351 queries, 26s (about 0 min left)
+    instance 38/40: 350/351 queries, 33s (about 0 min left)
+    instance 38/40: 351/351 queries, 33s (about 0 min left)
+  instance 38/40 (gold 'specialist'): REJECT (robust), mean h 0.42, max SE 0.000 (G3 ok), 33s
+    block means 0.43 0.03 0.06 0.07 0.34 0.43 0.66 0.62 0.67 0.89
+    witness: blocks [0, 1, 9] with means 0.43, 0.03, 0.89
+    instance 39/40: 50/351 queries, 2s (about 0 min left)
+    instance 39/40: 100/351 queries, 9s (about 0 min left)
+    instance 39/40: 150/351 queries, 13s (about 0 min left)
+    instance 39/40: 200/351 queries, 18s (about 0 min left)
+    instance 39/40: 250/351 queries, 23s (about 0 min left)
+    instance 39/40: 300/351 queries, 28s (about 0 min left)
+    instance 39/40: 350/351 queries, 32s (about 0 min left)
+    instance 39/40: 351/351 queries, 33s (about 0 min left)
+  instance 39/40 (gold 'spacing'): REJECT (robust), mean h 0.47, max SE 0.000 (G3 ok), 33s
+    block means 0.66 0.48 0.18 0.06 0.10 0.21 0.39 0.61 1.00 0.98
+    witness: blocks [0, 1, 8] with means 0.66, 0.48, 1.00
+    instance 40/40: 50/351 queries, 5s (about 1 min left)
+    instance 40/40: 100/351 queries, 9s (about 0 min left)
+    instance 40/40: 150/351 queries, 13s (about 0 min left)
+    instance 40/40: 200/351 queries, 18s (about 0 min left)
+    instance 40/40: 250/351 queries, 22s (about 0 min left)
+    instance 40/40: 300/351 queries, 27s (about 0 min left)
+    instance 40/40: 350/351 queries, 33s (about 0 min left)
+    instance 40/40: 351/351 queries, 33s (about 0 min left)
+  instance 40/40 (gold 'lunch'): REJECT (robust), mean h 0.81, max SE 0.000 (G3 ok), 33s
+    block means 0.89 0.83 0.84 0.75 0.80 0.54 0.94 0.98 0.87 0.70
+    witness: blocks [0, 3, 7] with means 0.89, 0.75, 0.98
+
+== Part 2: local/qwen3-1.7b, fill 0.12 (351 records), B=10, R=35, tau=0.15 ==
+   all instances: 40/40 rejected, rate 1.00, 95% Wilson [0.91, 1.00]
+ G3-ok instances: 40/40 rejected, rate 1.00, 95% Wilson [0.91, 1.00]
+  robust rejects: 40/40 rejected, rate 1.00, 95% Wilson [0.91, 1.00]
+Gate 1 all ok: True; Gate 4: 0.0
+saved to /content/CIS6770_project/results/part2/part2_local_qwen3-1.7b_fill0.12_exact.json

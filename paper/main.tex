@@ -1,0 +1,412 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\usepackage[round,authoryear]{natbib}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{fancyvrb}
+
+\setlist{itemsep=2pt,topsep=4pt}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.85}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\renewcommand{\thelemma}{\Alph{lemma}}
+\newtheorem{fact}{Fact}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\eps}{\varepsilon}
+\newcommand{\hH}{\widehat{H}}
+\newcommand{\hD}{\widehat{D}}
+\newcommand{\R}{\mathbb{R}}
+\crefname{lemma}{Lemma}{Lemmas}
+
+\title{Testing for Lost-in-the-Middle:\\[2pt]
+\large Per-Input Property Testing of Positional Retrieval in Long-Context Language Models}
+% TODO: add teammates' names and affiliations
+\author{Jiantang Ma \qquad Rita Wang\\
+University of Pennsylvania}
+\date{CIS 6770 Final Project \quad December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Long-context language models retrieve information less reliably from the middle of the context than from its ends. This ``lost-in-the-middle'' effect is reported as a U-shaped accuracy curve averaged over many inputs, which leaves open whether individual inputs lose their middle; measuring one input's full position curve costs one forward pass per position. We cast the question as property testing. For one input, let $h(i)$ be the probability that the model returns the gold value when the gold record is placed at position~$i$; ``no middle dip'' becomes quasi-concavity of~$h$. A classic point tester needs only $21$ queries and is provably correct, but real $h$ is jagged at single positions, so it rejects inputs whose accuracy is flat at every depth. We therefore test the curve of block averages and prove that a binned tester distinguishes quasi-concave curves from curves with a broad, deep dip using $B\cdot R$ queries, where $B=\lceil 2/\eps\rceil$ and $R=\lceil 8\ln(2B/\delta)/\tau^2\rceil$; the count is independent of the context length. On Qwen3-1.7B, where querying every position is cheap, the dip is real and individual: $35$ of $40$ inputs have a provable middle dip of depth $\geq 0.2$, and the U-shaped average reflects those per-input dips. On a 27B model with a 262k-token window, the strict tester rejects one input (estimated dip $0.38$) with $95\%$ confidence using $7.7\times$ fewer queries than learning its curve. Inside the dip, the two models fail differently: the large model loses confidence and drifts to a look-alike key, while the small model makes confident misses.
+\end{abstract}
+
+%=====================================================================
+\section{Introduction}
+%=====================================================================
+
+Language models now accept contexts of hundreds of thousands of tokens, and some accept a million. A long window is only useful if the model can find what it needs anywhere inside it. \citet{liu2024lost} showed that this is often not the case: in multi-document question answering and key--value retrieval, accuracy is highest when the relevant information is at the beginning or the end of the context and drops when it is in the middle, giving a U-shaped curve. The effect matters wherever the key fact can land anywhere in a long prompt, as in retrieval-augmented generation and long-document question answering.
+
+The U-curve, however, is an \emph{average} over many inputs, and averages can mislead. Suppose half of the inputs only favour the beginning (their accuracy falls with depth) and the other half only favour the end. No input has a middle dip, yet the average is a U (\cref{fig:trap}a). The opposite also happens: inputs can dip at different depths that cancel in the average. To know whether a given input loses its middle, we need that input's own position curve.
+
+That curve is expensive: each of its $n$ positions needs a forward pass over the whole context. With about $12$ tokens per record, a 262k-token window holds $21{,}612$ positions, and learning one input's curve takes about $27$ hours at our measured $4.5$\,s per query; a 1M-token window would hold about $86{,}000$.
+
+Property testing is built for exactly this situation: decide whether an object has a property, or is far from having it, while reading only a small part of it. We make four contributions.
+\begin{enumerate}
+\item \textbf{A per-input property.} We formalize ``no middle dip'' as quasi-concavity of the position curve $h$, and ``lost in the middle'' as an $(\eps,\tau)$-broad V: three intervals of width at least $\eps n$ whose middle is at least $\tau$ lower (\cref{sec:formulation}).
+\item \textbf{A negative result for point testing.} A classic tester that samples single positions is provably correct with only $21$ queries, but real $h$ is jagged at single positions, so it rejects $60$--$64\%$ of inputs whose depth-averaged accuracy is flat (\cref{sec:tester1,sec:fail}).
+\item \textbf{A binned tester with guarantees.} Testing quasi-concavity of the curve of block averages, we prove that averaging neither creates nor hides a broad dip and that $B\cdot R$ queries suffice, independent of $n$ (\cref{sec:tester2}).
+\item \textbf{Experiments on two models.} On Qwen3-1.7B we query every position and find a provable middle dip in $35/40$ inputs at $\tau=0.4$; on a 27B model with a 262k-token window, the strict tester rejects one input with $95\%$ confidence at $7.7\times$ lower cost than learning its curve. We also characterize how the two models fail inside the dip (\cref{sec:results}).
+\end{enumerate}
+
+%=====================================================================
+\section{Related Work}
+\label{sec:related}
+%=====================================================================
+
+\paragraph{Positional effects in long-context models.} \citet{liu2024lost} documented the U-shaped dependence of accuracy on the position of relevant information, a pattern reminiscent of the primacy and recency effects of human free recall \citep{murdock1962serial}. Needle-in-a-haystack tests \citep{kamradt2023needle} and broader synthetic benchmarks such as RULER \citep{hsieh2024ruler} sweep context length and insertion depth, and LongBench \citep{bai2024longbench} evaluates long-context understanding on realistic tasks. Mechanistic accounts link the effect to positional attention bias: models attend strongly to the first tokens \citep{xiao2024attention}, and calibrating a U-shaped attention bias improves use of the middle \citep{hsieh2024found}. These works report accuracy averaged over inputs at each depth; we test each input separately, with a guarantee.
+
+\paragraph{Property testing of functions on a line.} Testing whether a function $f:[n]\to\R$ is monotone has a long history \citep{ergun2000spot,goldreich2000testing}, and \citet{parnas2003convexity} test convexity of functions on a line with $O(\log n/\eps)$ queries; see \citet{goldreich2017book} for an introduction. For distributions, \citet{canonne2016shape} give testers for shape restrictions including monotone and $t$-modal distributions. Our property, quasi-concavity (unimodality of a function), belongs to this family, but our setting differs in two ways: we care about a \emph{broad} violation of a given depth rather than Hamming distance alone, and each query returns a model probability rather than an exact function value of interest. These differences lead us to test block averages, estimated with Hoeffding's inequality \citep{hoeffding1963}.
+
+%=====================================================================
+\section{Problem Formulation}
+\label{sec:formulation}
+%=====================================================================
+
+\subsection{Task and the position curve}
+
+Each input is a dense key--value list of $n$ records with random six-digit keys and one-word values, followed by a question about one \emph{gold} record:
+
+\begin{Verbatim}[fontsize=\small,frame=single,framesep=2mm]
+Below is a list of records. Each record is a key and its value.
+
+Key 570241: avid.
+  ...        <- the gold record "Key 660678: qualify." is placed at position i
+Key 902114: harbor.
+
+Question: what is the value of Key 660678? Reply with only that one word ...
+Assistant: The value is:
+\end{Verbatim}
+
+\noindent We move the gold record to position $i\in[n]=\{1,\dots,n\}$ and keep the order of the other $n-1$ records fixed. With the assistant turn prefilled with ``The value is:'', we read the top-20 next-token log-probabilities and define
+\[
+h(i) \;=\; \Pr[\text{model's next token is the gold value} \mid \text{gold record at position } i],
+\]
+summing the probability of every top-20 token that normalizes to the gold word. One input therefore defines one curve $h:[n]\to[0,1]$, and one \emph{query} evaluates $h$ at one position, at the cost of one forward pass over the full context. Because $h$ is read from probabilities rather than sampled answers, repeated queries return identical values (\cref{sec:setup}).
+
+\subsection{Quasi-concavity and broad dips}
+
+\begin{definition}
+$h:[n]\to\R$ is \emph{quasi-concave} if there is a peak $p\in[n]$ such that $h$ is non-decreasing on $\{1,\dots,p\}$ and non-increasing on $\{p,\dots,n\}$.
+\end{definition}
+
+Flat, increasing, decreasing and single-peaked curves are all quasi-concave; only a dip in the middle is excluded. The following characterization makes violations easy to certify.
+
+\begin{fact}\label{fact:triple}
+$h$ is quasi-concave if and only if $h(j)\geq \min(h(i),h(l))$ for all $i<j<l$.
+\end{fact}
+\begin{proof}
+($\Rightarrow$) If $j\leq p$ then $h(i)\leq h(j)$; if $j\geq p$ then $h(l)\leq h(j)$. ($\Leftarrow$) Let $p$ be the leftmost maximizer. If $h(j)>h(j+1)$ for some $j+1\leq p$, then $(j,j+1,p)$ violates the condition; if $h(j)<h(j+1)$ for some $j\geq p$, then $(p,j,j+1)$ does. Note that the triple may use $p$ as an endpoint.
+\end{proof}
+
+\begin{definition}\label{def:broadv}
+A \emph{V-triple with margin $\tau$} is $i<j<l$ with $h(j)\leq \min(h(i),h(l))-\tau$. The curve $h$ has an \emph{$(\eps,\tau)$-broad V} if there are intervals $I_1<I_2<I_3$ of $[n]$, each with at least $\eps n$ positions, such that
+$\max_{j\in I_2} h(j) \;\leq\; \min_{i\in I_1\cup I_3} h(i) - \tau .$
+\end{definition}
+
+Here $\eps$ controls the width of a dip and $\tau$ its depth (\cref{fig:trap}b). A broad V is a robust violation: every triple $(i,j,l)\in I_1\times I_2\times I_3$ is a V-triple.
+
+\begin{remark}
+A broad V makes $h$ $\eps$-far from quasi-concave in Hamming distance. If a quasi-concave $g$ agreed with $h$ on at least one position in each of $I_1,I_2,I_3$, those three positions would form a V-triple of $g$, contradicting \cref{fact:triple}; so $g$ must differ from $h$ on an entire interval, i.e.\ on at least $\eps n$ positions.
+\end{remark}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig1_trap_broadv.pdf}
+\caption{(a) Two inputs without a middle dip average to a U. (b) An $(\eps,\tau)$-broad V. Tester~1 samples positions uniformly (gray); one sample in each interval (red) forms a V-triple.}
+\label{fig:trap}
+\end{figure}
+
+\subsection{Cost model}
+
+Positions are expensive because each query reads the entire context, and the number of positions grows linearly with the window (\cref{tab:cost}). Our goal is a per-input decision procedure whose number of queries does not grow with $n$ and that (i) accepts quasi-concave curves and (ii) rejects curves with an $(\eps,\tau)$-broad V, each with probability at least $1-\delta$.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrrl}
+\toprule
+Setting & Prompt tokens & Positions $n$ & Learning the full curve of one input \\
+\midrule
+Qwen3-1.7B, 12\% of a 32k window & 3{,}925 & 351 & 351 queries ($\approx$35\,s) \\
+27B model, 99\% of a 262k window & 259{,}459 & 21{,}612 & 21{,}612 queries ($\approx$27\,h) \\
+1M-token window (projected) & $\approx$1{,}000{,}000 & $\approx$86{,}000 & $\approx$86{,}000 queries ($\geq$4.5 days) \\
+\bottomrule
+\end{tabular}
+\caption{Positions per input and the cost of learning a whole curve. Times use the measured median per-query latency (0.1\,s and 4.5\,s); the 1M row assumes the same latency as at 262k, so it is a lower bound.}
+\label{tab:cost}
+\end{table}
+
+%=====================================================================
+\section{Testers and Guarantees}
+\label{sec:testers}
+%=====================================================================
+
+\subsection{Tester 1: sampling single positions}
+\label{sec:tester1}
+
+\begin{algorithm}[t]
+\caption{Tester 1 (point tester)}\label{alg:t1}
+\begin{algorithmic}[1]
+\State Sample $m=\lceil \ln(3/\delta)/\eps\rceil$ positions uniformly at random from $[n]$ and query $h$ at each.
+\State \textbf{if} some three sampled positions form a V-triple with margin $\tau$ \textbf{then} reject \textbf{else} accept.
+\end{algorithmic}
+\end{algorithm}
+
+\begin{theorem}\label{thm:t1}
+\Cref{alg:t1} accepts every quasi-concave $h$ with probability $1$ and rejects every $h$ with an $(\eps,\tau)$-broad V with probability at least $1-\delta$, using $m$ queries, independent of $n$.
+\end{theorem}
+\begin{proof}
+A quasi-concave $h$ has no V-triple (\cref{fact:triple}), so the tester never rejects it. If $h$ has a broad V, each interval $I_k$ holds at least an $\eps$ fraction of positions, so $\Pr[\text{no sample in } I_k]\leq(1-\eps)^m\leq e^{-\eps m}\leq \delta/3$. By a union bound, with probability at least $1-\delta$ some sample lands in each interval, and these three samples form a V-triple with margin $\tau$.
+\end{proof}
+
+With $\eps=0.2$ and $\delta=0.05$, $m=21$. In a synthetic check ($n=100$, $\tau=0.1$, $1{,}000$ runs per curve), Tester~1 never rejected flat, monotone or single-peaked curves, rejected a broad V in $99.2\%$ of runs, and rejected a single-position dip in only $17\%$ (theory: $19\%$). It also rejected the average of two monotone curves (\cref{fig:trap}a) in $99.9\%$ of runs while never rejecting either curve alone.
+
+\subsection{Why point testing fails on real models}
+\label{sec:fail}
+
+On real models, $h$ is not smooth. \Cref{fig:jagged}a shows $500$ sampled positions of one input to the 27B model at 99\% fill: $h\approx0.95$ almost everywhere, with a few isolated misses near $0$. Its depth-block averages are flat ($0.90$--$0.95$), yet Tester~1 rejects it in $94\%$ of runs. More broadly, at 25\% fill, where every input is flat (block means $0.86$--$0.98$), Tester~1 rejects $60\%$ of the time, and at 99\% fill it rejects inputs whose block averages are flat $64\%$ of the time ($m=21$, $\tau=0.1$).
+
+The tester is not wrong: an isolated miss between two hits is a genuine V-triple, so these curves are not quasi-concave. The \emph{property} is wrong. Quasi-concavity of raw $h$ detects random retrieval failures at single positions, not a middle region that is systematically worse. What we want to test is a statement about \emph{depth}: whether the average accuracy over a range of depths dips in the middle (\cref{fig:jagged}b).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig2_jagged_blocks.pdf}
+\caption{Raw $h$ at 500 sampled positions (dots) and the ten block means (line), for two inputs to the 27B model at 99\% fill. (a) Isolated misses wash out and the block curve is flat; Tester~1 still rejects this input in 94\% of runs. (b) A systematic middle dip survives averaging.}
+\label{fig:jagged}
+\end{figure}
+
+\subsection{Tester 2: testing block averages}
+\label{sec:tester2}
+
+Partition $[n]$ into $B=\lceil 2/\eps\rceil$ consecutive blocks $\mathcal{B}_1<\dots<\mathcal{B}_B$ of near-equal size (each has at most $\lceil \eps n/2\rceil$ positions). The \emph{block-average curve} is the discrete function
+\[
+H:[B]\to[0,1],\qquad H(b)=\frac{1}{|\mathcal{B}_b|}\sum_{i\in\mathcal{B}_b} h(i),
+\]
+and its \emph{dip depth} is $D(H)=\max_{b_1<b_2<b_3}\big[\min(H(b_1),H(b_3))-H(b_2)\big]$. By \cref{fact:triple}, $H$ is quasi-concave if and only if $D(H)\leq 0$.
+
+\begin{algorithm}[t]
+\caption{Tester 2 (binned tester)}\label{alg:t2}
+\begin{algorithmic}[1]
+\State Split $[n]$ into $B=\lceil 2/\eps\rceil$ consecutive blocks.
+\State In each block $b$, sample $R$ positions uniformly with replacement, query $h$, and let $\hH(b)$ be their mean.
+\State Compute $\hD=D(\hH)$. \textbf{if} $\hD\geq\tau/2$ \textbf{then} reject (the maximizing $b_1<b_2<b_3$ are the witness) \textbf{else} accept.
+\end{algorithmic}
+\end{algorithm}
+
+The analysis has three steps: averaging does not create a dip, averaging does not hide a broad dip, and sampling estimates every block mean accurately.
+
+\begin{lemma}[no false alarms]\label{lem:A}
+If $h$ is quasi-concave, then $H$ is quasi-concave.
+\end{lemma}
+\begin{proof}
+Let $p$ be the peak of $h$ and $b^*$ its block. Fix blocks $b_1<b_2<b_3$; we show that $H(b_2)$ is at least $\min(H(b_1),H(b_3))$. If $b_2<b^*$, every position of $b_1$ precedes every position of $b_2$ and both lie before $p$, where $h$ is non-decreasing, so each value in $b_1$ is at most each value in $b_2$ and $H(b_1)\leq H(b_2)$. The case $b_2>b^*$ is symmetric. If $b_2=b^*$, split $b^*$ into $A=\{i\in b^*: i\leq p\}$ and $C=\{i\in b^*: i>p\}$. Then $H(b^*)$ is a weighted mean of $\mathrm{avg}(A)$ and $\mathrm{avg}(C)$, so $H(b^*)\geq\min(\mathrm{avg}(A),\mathrm{avg}(C))$ (or equals $\mathrm{avg}(A)$ if $C=\emptyset$). Values in $A$ are on the rising side after all of $b_1$, so $\mathrm{avg}(A)\geq H(b_1)$; values in $C$ are on the falling side before all of $b_3$, so $\mathrm{avg}(C)\geq H(b_3)$.
+\end{proof}
+
+\begin{lemma}[no missed dips]\label{lem:B}
+If $h$ has an $(\eps,\tau)$-broad V, then $D(H)\geq\tau$.
+\end{lemma}
+\begin{proof}
+Each block has $s\leq\lceil\eps n/2\rceil$ positions, and any $2s-1$ consecutive positions contain a complete block (in the worst case the run starts one position into a block). Since $\lceil\eps n\rceil\geq 2\lceil\eps n/2\rceil-1$, each interval $I_k$ fully contains some block $b_k$. Then $H(b_2)\leq\max_{I_2}h\leq\min_{I_1\cup I_3}h-\tau\leq\min(H(b_1),H(b_3))-\tau$.
+\end{proof}
+
+The block size is what makes \cref{lem:B} work: with blocks as wide as $\eps n$, an interval can straddle two blocks without containing either, and the dip is diluted by positions outside it (\cref{fig:blocks} in the appendix). This is why $B=\lceil 2/\eps\rceil$.
+
+\begin{lemma}[estimation]\label{lem:C}
+If $R\geq 8\ln(2B/\delta)/\tau^2$, then with probability at least $1-\delta$, $|\hH(b)-H(b)|<\tau/4$ for all $b\in[B]$ simultaneously.
+\end{lemma}
+\begin{proof}
+$\hH(b)$ is the mean of $R$ independent samples in $[0,1]$ with mean $H(b)$, so by Hoeffding's inequality $\Pr[|\hH(b)-H(b)|\geq\tau/4]\leq 2e^{-R\tau^2/8}$. A union bound over $B$ blocks gives failure probability at most $2Be^{-R\tau^2/8}\leq\delta$.
+\end{proof}
+
+\begin{theorem}\label{thm:t2}
+With $R=\lceil 8\ln(2B/\delta)/\tau^2\rceil$, \cref{alg:t2} accepts every quasi-concave $h$ and rejects every $h$ with an $(\eps,\tau)$-broad V, each with probability at least $1-\delta$, using $B\cdot R$ queries.
+\end{theorem}
+\begin{proof}
+On the event of \cref{lem:C}, each term $\min(\hH(b_1),\hH(b_3))-\hH(b_2)$ is within $\tau/2$ of its true value, hence $|\hD-D(H)|<\tau/2$. If $h$ is quasi-concave, $D(H)\leq0$ by \cref{lem:A}, so $\hD<\tau/2$ and the tester accepts. If $h$ has a broad V, $D(H)\geq\tau$ by \cref{lem:B}, so $\hD>\tau/2$ and the tester rejects.
+\end{proof}
+
+The threshold $\tau/2$ sits exactly where estimation error can push either case. The same event also says what each outcome certifies about the input in hand.
+
+\begin{corollary}\label{cor:meaning}
+With probability at least $1-\delta$ over the tester's samples: if it \emph{rejects}, then $D(H)>\hD-\tau/2\geq0$, so the block-average curve has a real dip of depth at least $\hD-\tau/2$ and $h$ is not quasi-concave; if it \emph{accepts}, then $D(H)<\tau$, so every block-level dip is shallower than $\tau$ and $h$ has no $(\eps,\tau)$-broad V.
+\end{corollary}
+
+Curves with only narrow or shallow dips fall in a gray zone with no guarantee, the usual price of a query count independent of $n$. All statements concern one input; claims about a model need many inputs, and we report rejection rates with Wilson score intervals \citep{wilson1927}.
+
+\subsection{Query complexity and two regimes}
+
+The query count $B\cdot R=\lceil 2/\eps\rceil\lceil 8\ln(2B/\delta)/\tau^2\rceil$ contains no $n$: like an opinion poll, the accuracy of an estimated mean depends on the sample size, not the population size. With $B=10$ and $\delta=0.05$, $\tau=0.4$, $0.3$ and $0.15$ require $R=300$, $533$ and $2{,}131$, that is $3{,}000$, $5{,}330$ and $21{,}310$ queries per input, whether $n$ is $21{,}612$ or a million. Since queries repeat a position at no extra cost (answers are cached), the number of distinct forward passes is at most $\min(B\cdot R,n)$. This yields two regimes.
+
+\begin{itemize}
+\item \textbf{Exhaustive} ($B\cdot R\geq n$): query every position. The block means are exact, so \cref{cor:meaning} holds with certainty and the threshold can be any value in $(0,\tau]$; we keep $\tau/2$.
+\item \textbf{Strict} ($B\cdot R<n$): use $R$ from \cref{thm:t2}; the decision carries the $1-\delta$ guarantee.
+\end{itemize}
+
+
+
+%=====================================================================
+\section{Experimental Setup}
+\label{sec:setup}
+%=====================================================================
+
+\paragraph{Models.} The small model is Qwen3-1.7B \citep{yang2025qwen3}, run with Hugging Face Transformers in bfloat16 on a single A100 GPU (Google Colab), with a 32{,}768-token window and thinking mode disabled. The large model is a 27B Qwen model with a 262{,}144-token window (listed as Qwen3.8-27B), served through the Penn PARCC LiteLLM endpoint, which returns top-20 log-probabilities.
+
+\paragraph{Measurement.} Gold values are drawn from a list of $23{,}716$ words that the tokenizer encodes as a single token after the prefill. An instance is used only if its gold value is an English word that the model copies with probability above $0.5$ in a check prompt; otherwise we move to the next seed. For the small model, which often begins its answer with a quotation mark or space, we follow up to three leading formatting tokens (each with probability $\geq0.01$) and complete gold words split across tokens by teacher forcing. All answers are cached.
+
+\paragraph{Measurement gates.} A calibration stage (Part~1) checks four gates on a 100-point grid of depths: (1) the prompt fits the window at every depth; (2) mean $h$ lies in $[0.2,0.8]$, leaving room to see a dip; (3) block standard errors are small; (4) repeated queries are identical. Gates 1 and 4 passed everywhere (maximum difference over five repeated queries: $0$). The small model at 12\% fill passed Gate~2 (mean $h=0.59$); the 27B model is near the ceiling (mean $h=0.88$--$0.95$) and is flagged, which limits how deep its dips can be. Gate~3 is moot for exhaustive and strict runs, whose guarantees do not use measured standard errors.
+
+\paragraph{Protocols.} Unless noted, $\eps=0.2$ ($B=10$) and $\delta=0.05$. (i) \emph{Small model, exhaustive:} $40$ inputs at 12\% fill ($n=351$; all $14{,}040$ positions queried), plus $10$ inputs each at 3\%, 6\% and 25\% fill ($n=83,172,738$). (ii) \emph{27B model, strict:} one input (gold value \texttt{zipper}) at 99\% fill, $\tau=0.4$, $R=300$. Additional diagnostics (record swaps and subsampling) are described with their results.
+
+%=====================================================================
+\section{Results}
+\label{sec:results}
+%=====================================================================
+
+\subsection{Small model: the dip is real on individual inputs}
+
+Because every position is queried, the small model's decisions are exact, and the same data can be read at several dip depths $\tau$ (\cref{tab:small}). At $\tau=0.4$, $35$ of $40$ inputs have a provable middle dip ($95\%$ Wilson interval $[0.74,0.95]$); at $\tau=0.15$ all $40$ do. By \cref{lem:A}, each rejected $h$ is certainly not quasi-concave. The dips are deep: the largest block-level dip per input has median $0.44$ (range $0.12$--$0.85$), and the lowest block usually lies at 20--50\% depth, slightly before the midpoint (\cref{fig:small}a).
+
+\begin{table}[!htb]
+\centering
+\small
+\begin{tabular}{rrrrcccc}
+\toprule
+Fill & Tokens & $n$ & Inputs & Mean $h$ & Rejected, $\tau=0.15$ & Rejected, $\tau=0.4$ & Median dip \\
+\midrule
+3\%  &   977 &  83 & 10 & 0.87 &  9/10 &  7/10 & 0.32 \\
+6\%  & 1{,}956 & 172 & 10 & 0.84 &  8/10 &  6/10 & 0.21 \\
+12\% & 3{,}925 & 351 & 40 & 0.61 & 40/40 & 35/40 & 0.44 \\
+25\% & 8{,}182 & 738 & 10 & 0.40 &  9/10 &  9/10 & 0.40 \\
+\bottomrule
+\end{tabular}
+\caption{Small model, exhaustive testing. ``Rejected'' counts inputs whose exact block curve has a dip of at least $\tau/2$; ``median dip'' is the median over inputs of the largest block-level dip $D(H)$. At 12\% fill, $39/40$ inputs are rejected at $\tau=0.3$.}
+\label{tab:small}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{figures/fig3_small_model.pdf}
+\caption{Small model at 12\% fill, exact block means. (a) Five inputs, from very deep dips (\texttt{edition}, \texttt{brings}) to the shallowest (\texttt{dunk}, dip $0.12$). (b) All 40 inputs (gray) and their average (red, $\pm2$ standard errors).}
+\label{fig:small}
+\end{figure}
+
+\subsection{Single inputs versus the average}
+
+The average block curve of the $40$ inputs is a clear U (0.79, 0.56, 0.45, 0.43, 0.43, 0.47, 0.59, 0.68, 0.80, 0.86), and the tester rejects it as well (dip $0.21$ even after moving each witness block two standard errors against it; threshold $0.075$). Since every individual input is V-shaped, this is not the averaging trap: the U in the average is made of real per-input dips (\cref{fig:small}b).
+
+\subsection{27B model: the strict test rejects}
+
+We ran the strict tester ($\tau=0.4$, $R=300$) on one input with $n=21{,}612$. The $3{,}000$ samples cover $2{,}797$ distinct positions, $7.7\times$ fewer than the $21{,}612$ needed to learn the curve, and took about $3$ hours instead of about $27$. The block estimates are 0.91, 0.70, 0.81, 0.79, 0.74, 0.65, 0.47, 0.57, 0.72 and 0.86 (standard errors $\leq0.02$; \cref{fig:strict}a). The deepest dip uses blocks 0--10\%, 60--70\% and 90--100\%, with $\hD=0.855-0.473=0.38$, almost twice the threshold $\tau/2=0.2$, so the tester rejects. By \cref{cor:meaning}, with $95\%$ confidence the true block-level dip is at least $0.38-0.2=0.18$: the 60--70\% depth range is genuinely worse than both ends. (The dip is still $0.33$ after moving each witness block two standard errors against it.) We chose this input because it showed the strongest dip in a cheaper preliminary screen, so it demonstrates the method rather than estimating a rate.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig4_strict_and_length.pdf}
+\caption{(a) Strict test of one 27B-model input at 99\% fill: block estimates with standard errors; dark bars are the highest blocks on each side, red is the dip. (b) Small model: average block curve at four context lengths.}
+\label{fig:strict}
+\end{figure}
+
+\subsection{Inside the dip: how the two models fail}
+
+\Cref{fig:inside} compares the distribution of single-position $h$ in the dip with the ends.
+
+\emph{27B model.} In the 60--70\% block of the strict run, $h$ spreads out (median $0.52$; only $14\%$ of positions below $0.05$), and the gold value is still the top-ranked token at $78\%$ of dip positions. The dip is a loss of confidence, not a loss of the answer. When another token wins (205 of 2{,}797 positions), $62\%$ of the time it is \texttt{liberated}, the value of key \texttt{487843}, one digit from the gold key \texttt{487845} and located near the start (about 8\% depth). This confusion is most frequent at the two dips of the block curve (10--20\% and 60--70\%), and $85\%$ of competing records precede the gold record, a pull toward the start. ($22$ wins by \texttt{zip}, likely the first half of \texttt{zipper}, are measurement artifacts.)
+
+\emph{Small model.} The dip is made of confident misses: $60\%$ of positions in each input's dip block have $h<0.05$ (median $0.00$), while $22\%$ remain above $0.95$. Among $114$ wrong answers from the calibration runs at the same fill, the competing answer has median probability $0.78$ and is usually the value of another record, a median of $40$ records away and $72\%$ of the time before the gold record; only $24\%$ of these records share a three-digit key prefix with the gold key.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig5_inside_dip.pdf}
+\caption{Distribution of $h$ at single positions in the first block, the dip and the last block. (a) 27B model, strict run: the dip shifts the whole distribution down. (b) Small model, all positions of 40 inputs: the dip consists mostly of complete misses.}
+\label{fig:inside}
+\end{figure}
+
+\subsection{Context length}
+
+For the small model, longer contexts lower accuracy and make the dip deeper and more consistent (\cref{tab:small}, \cref{fig:strict}b): mean $h$ falls from $0.87$ at 3\% fill to $0.40$ at 25\%, and from 12\% fill on, nearly every input rejects even at $\tau=0.4$. At 3\% fill, $9/10$ inputs reject at $\tau=0.15$ but the average does not, because the dips fall at different depths; with $8$ positions per block this is weak evidence.
+
+\subsection{Position versus local context}
+
+To separate depth from the identity of neighbouring records, we perturbed five inputs per model at five depths: swapping in records far from the gold record, swapping in its nearest neighbours, and moving the gold record within its block (\cref{tab:swap} in the appendix). Far swaps rarely change $h$ (by $\geq\tau/2$ in $10\%$ of cases for both models), while within-block moves do so in $19\%$ (27B) and $32\%$ (small) of cases, and near swaps flip the small model's answer $12\%$ of the time. Single-position $h$ thus depends on the exact neighbourhood of the gold record, and depth explains block averages rather than individual positions, which is why we test block averages (\cref{sec:fail}).
+
+\subsection{Cost and subsampling}
+
+The decisions are stable far below the worst-case budget. For the small model, $5$ random positions per block reproduced the exact decision in at least $88\%$ of $300$ subsamples for every input ($10$ per block: at least $95\%$). The Hoeffding bound is conservative because it covers the worst case.
+
+%=====================================================================
+\section{Discussion and Limitations}
+\label{sec:discussion}
+%=====================================================================
+
+Our results separate two questions that averaged curves conflate. For the small model, lost-in-the-middle is a property of individual inputs and strengthens with context length; for the 27B model, we certified a middle dip in a single 262k-token input. Because the binned tester's cost is fixed by $\eps$, $\tau$ and $\delta$, its advantage grows with the window: $7.7\times$ at 262k tokens and about $29\times$ at 1M.
+
+The work has three main limitations. First, \textbf{the strict guarantee is expensive}: the worst-case Hoeffding bound requires $3{,}000$ queries at $\tau=0.4$, about $3$ hours per input on the 27B model, so we tested only one large-model input strictly, chosen as the strongest dip in a preliminary screen; it demonstrates the method but does not estimate a rate. Second, \textbf{the task is synthetic}: key--value retrieval over random keys, with gold values restricted to common English words that tokenize as a single token, may not reflect natural documents or real retrieval settings. Third, \textbf{only two models were tested}, both from the Qwen3 family and at a limited range of fills, so the conclusions may not carry over to other models.
+
+
+
+%=====================================================================
+\section{Conclusion}
+%=====================================================================
+
+We turned lost-in-the-middle into a property that can be tested on a single input. Testing raw position curves fails because single positions are all-or-nothing and depend on their neighbours; testing the curve of depth-block averages succeeds, with a two-sided guarantee and a query count independent of the context length. With it we showed that the small model's U-shaped average is built from real per-input dips, and we certified a middle dip in a 262k-token input with $7.7\times$ fewer queries than learning its curve.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\clearpage
+\appendix
+\section{Additional Details}\label{app:extra}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.7\linewidth]{figures/figA1_blocks.pdf}
+\caption{Why blocks have at most $\eps n/2$ positions (\cref{lem:B}). Top: an interval of length $\eps n$ always contains a complete block of size $\eps n/2$. Bottom: with blocks of size $\eps n$, the interval can straddle two blocks, so neither block's average reflects the dip.}
+\label{fig:blocks}
+\end{figure}
+
+\paragraph{Prompt and measurement.} The user message lists records as \texttt{Key k: v.} under the header shown in \cref{sec:formulation}, then asks for the value of the gold key and to reply with only that word. The assistant message is prefilled with ``The value is:''. For the small model, the chat template is applied with thinking disabled and the final assistant message continued.
+
+\paragraph{Instance selection.} Instance $j$ uses seed $9000+j$ for both models; if its gold value fails the check (not an English word, or copied with probability at most $0.5$), the seed is advanced by $100{,}000$.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lrcccrccc}
+\toprule
+& \multicolumn{4}{c}{27B model (99\% fill)} & & \multicolumn{3}{c}{Small model (12\% fill)} \\
+\cmidrule{2-5}\cmidrule{7-9}
+Perturbation & Cases & Median $|\Delta h|$ & $\geq\tau/2$ & Flips & & Median $|\Delta h|$ & $\geq\tau/2$ & Flips \\
+\midrule
+Far swaps & 125 & 0.017 & 0.10 & 0.02 & & 0.000 & 0.10 & 0.02 \\
+Near swaps & 50 & 0.018 & 0.14 & 0.02 & & 0.000 & 0.22 & 0.12 \\
+Move within block & 2{,}420 & 0.025 & 0.19 & --- & & 0.000 & 0.32 & --- \\
+\bottomrule
+\end{tabular}
+\caption{Effect of perturbations on single-position $h$ ($\tau=0.15$). ``Flips'' is the fraction of cases where $h$ crosses $0.5$. The small model's within-block moves are over 1{,}705 cases.}
+\label{tab:swap}
+\end{table}
+
+\end{document}

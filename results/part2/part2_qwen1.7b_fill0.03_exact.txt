@@ -1,0 +1,65 @@
+loading Qwen/Qwen3-1.7B on NVIDIA L4 in torch.bfloat16
+local/qwen3-1.7b: fill 0.03 = 83 records (~977 tokens); B=10 blocks x R=50 positions = 500 queries per instance; tau=0.15; seeds [9000, 9001, 9002, 9003, 9004, 9005, 9006, 9007, 9008, 9009]; keys=random
+(Hoeffding R for a guaranteed tester at this tau: 2131 per block; we use R=50 and check the measured block SE instead)
+exhaustive: every one of the 83 positions is queried; block means are exact
+  skipped seeds (unsuitable gold value): [{'seed': 9000, 'gold_value': 'intermitt', 'reason': 'not an English word'}, {'seed': 109000, 'gold_value': 'septembre', 'reason': 'not an English word'}]
+  Gate 4 at fill 0.03: max |diff| over 5 repeated queries = 0
+    instance 1/10: 50/83 queries, 0s (about 0 min left)
+    instance 1/10: 83/83 queries, 0s (about 0 min left)
+  instance 1/10 (gold 'edition'): REJECT (robust), mean h 0.90, max SE 0.000 (G3 ok), 1s
+    block means 1.00 0.90 0.96 0.89 0.90 0.87 0.88 0.62 1.00 1.00
+    witness: blocks [0, 1, 8] with means 1.00, 0.90, 1.00
+    instance 2/10: 50/83 queries, 0s (about 0 min left)
+    instance 2/10: 83/83 queries, 0s (about 0 min left)
+  instance 2/10 (gold 'hiding'): REJECT (robust), mean h 0.95, max SE 0.000 (G3 ok), 0s
+    block means 1.00 1.00 1.00 1.00 1.00 0.70 0.88 1.00 0.88 1.00
+    witness: blocks [1, 5, 7] with means 1.00, 0.70, 1.00
+  skipped seeds (unsuitable gold value): [{'seed': 9002, 'gold_value': 'tha', 'reason': 'not an English word'}]
+    instance 3/10: 50/83 queries, 0s (about 0 min left)
+    instance 3/10: 83/83 queries, 0s (about 0 min left)
+  instance 3/10 (gold 'cognitive'): REJECT (robust), mean h 0.99, max SE 0.000 (G3 ok), 0s
+    block means 1.00 1.00 1.00 1.00 1.00 1.00 0.89 1.00 1.00 1.00
+    witness: blocks [2, 6, 7] with means 1.00, 0.89, 1.00
+    instance 4/10: 50/83 queries, 0s (about 0 min left)
+    instance 4/10: 83/83 queries, 0s (about 0 min left)
+  instance 4/10 (gold 'superclass'): REJECT (robust), mean h 0.77, max SE 0.000 (G3 ok), 0s
+    block means 0.99 0.93 0.87 0.73 0.72 0.70 0.69 0.80 0.69 0.59
+    witness: blocks [0, 4, 7] with means 0.99, 0.72, 0.80
+  skipped seeds (unsuitable gold value): [{'seed': 9004, 'gold_value': 'philanth', 'reason': 'not an English word'}]
+    instance 5/10: 50/83 queries, 0s (about 0 min left)
+    instance 5/10: 83/83 queries, 0s (about 0 min left)
+  instance 5/10 (gold 'segmentation'): REJECT (robust), mean h 0.64, max SE 0.000 (G3 ok), 0s
+    block means 0.88 0.80 0.39 0.59 0.69 0.35 0.49 0.50 0.86 0.86
+    witness: blocks [0, 2, 9] with means 0.88, 0.39, 0.86
+    instance 6/10: 50/83 queries, 0s (about 0 min left)
+    instance 6/10: 83/83 queries, 0s (about 0 min left)
+  instance 6/10 (gold 'occurrence'): REJECT (robust), mean h 0.93, max SE 0.000 (G3 ok), 0s
+    block means 0.98 0.64 1.00 1.00 0.98 1.00 0.75 0.97 1.00 0.99
+    witness: blocks [0, 1, 3] with means 0.98, 0.64, 1.00
+    instance 7/10: 50/83 queries, 0s (about 0 min left)
+    instance 7/10: 83/83 queries, 0s (about 0 min left)
+  instance 7/10 (gold 'medicinal'): REJECT (robust), mean h 0.94, max SE 0.000 (G3 ok), 0s
+    block means 1.00 1.00 0.64 1.00 0.87 0.90 1.00 1.00 1.00 1.00
+    witness: blocks [0, 2, 9] with means 1.00, 0.64, 1.00
+    instance 8/10: 50/83 queries, 0s (about 0 min left)
+    instance 8/10: 83/83 queries, 0s (about 0 min left)
+  instance 8/10 (gold 'community'): REJECT (robust), mean h 0.95, max SE 0.000 (G3 ok), 0s
+    block means 0.96 1.00 1.00 0.78 0.90 1.00 1.00 1.00 1.00 0.88
+    witness: blocks [2, 3, 8] with means 1.00, 0.78, 1.00
+  skipped seeds (unsuitable gold value): [{'seed': 9008, 'gold_value': 'persone', 'reason': 'not an English word'}]
+    instance 9/10: 50/83 queries, 0s (about 0 min left)
+    instance 9/10: 83/83 queries, 0s (about 0 min left)
+  instance 9/10 (gold 'precursor'): REJECT (robust), mean h 0.91, max SE 0.000 (G3 ok), 0s
+    block means 1.00 1.00 1.00 0.89 0.86 0.86 0.66 0.87 1.00 1.00
+    witness: blocks [2, 3, 9] with means 1.00, 0.89, 1.00
+    instance 10/10: 50/83 queries, 0s (about 0 min left)
+    instance 10/10: 83/83 queries, 0s (about 0 min left)
+  instance 10/10 (gold 'fierce'): ACCEPT, mean h 0.69, max SE 0.000 (G3 ok), 0s
+    block means 1.00 0.99 0.96 0.95 0.90 0.88 0.60 0.43 0.09 0.09
+
+== Part 2: local/qwen3-1.7b, fill 0.03 (83 records), B=10, R=8, tau=0.15 ==
+   all instances: 9/10 rejected, rate 0.90, 95% Wilson [0.60, 0.98]
+ G3-ok instances: 9/10 rejected, rate 0.90, 95% Wilson [0.60, 0.98]
+  robust rejects: 9/10 rejected, rate 0.90, 95% Wilson [0.60, 0.98]
+Gate 1 all ok: True; Gate 4: 0.0
+saved to /content/CIS6770_project/results/part2/part2_local_qwen3-1.7b_fill0.03_exact.json

@@ -2,12 +2,11 @@
 
 One query = one request whose assistant turn is prefilled with "The value is:", with
 max_tokens = 1 and top_logprobs = 20. h_q(i) is the probability of the gold value's
-token in that next-token distribution (exact, deterministic; probe_litellm.py checked
-both). If the gold value is not in the top 20, h is recorded as 0 (true value < the
+token in that next-token distribution (exact and deterministic; Part 1's Gate 4 checks
+the latter). If the gold value is not in the top 20, h is recorded as 0 (true value < the
 20th probability), and `in_top20` is False.
 
-Route chosen by probe_litellm.py: chat + continue_final_message (prefill) with
-enable_thinking=False. gpt-oss models do not work this way (first token <|channel|>).
+Route: chat + continue_final_message (prefill) with enable_thinking=False. gpt-oss models do not work this way (first token <|channel|>).
 
 Every answer is cached on disk (<repo>/cache/<model>.jsonl), so runs are resumable and a
 repeated query costs nothing. `fresh=True` bypasses the cache (determinism gate).
@@ -99,7 +98,7 @@ class LiteLLMOracle:
         lp = resp["choices"][0].get("logprobs") or {}
         content = lp.get("content") or []
         if not content:
-            raise RuntimeError("PARCC returned no logprobs; rerun probe_litellm.py for this model")
+            raise RuntimeError("PARCC returned no logprobs for this model")
         first = content[0]
         tops = first.get("top_logprobs") or [first]
         dist = [(t["token"], math.exp(t["logprob"])) for t in tops]

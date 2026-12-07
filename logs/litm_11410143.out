@@ -1,4 +1,0 @@
-name, memory.total [MiB]
-NVIDIA B200, 183359 MiB
-waiting for vLLM on port 8143 ...
-vLLM died; see logs/vllm_11410143.log

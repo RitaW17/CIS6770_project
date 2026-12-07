@@ -1,0 +1,10 @@
+Small model (local/qwen3-1.7b), exhaustive run: rejected at tau if the exact block dip D(H) >= tau/2
+ fill  tokens    n   N  mean h  tau=0.15  tau=0.3   tau=0.4   median dip  range
+   3%     977   83  10    0.87      9/10      7/10      7/10        0.32  -0.01-0.52
+   6%   1,956  172  10    0.84      8/10      7/10      6/10        0.21  0.00-0.41
+  12%   3,925  351  40    0.61     40/40     39/40     35/40        0.44  0.12-0.85
+  25%   8,182  738  10    0.40      9/10      9/10      9/10        0.40  0.07-0.71
+  12% fill: rejected at tau=0.4: 35/40, 95% Wilson [0.74, 0.95]
+  12% fill: block of the deepest dip (0 = 0-10% depth): [0, 3, 6, 11, 10, 5, 3, 2, 0, 0]  -> 27/40 at 20-50% depth
+  12% fill: average block curve 0.79 0.56 0.45 0.43 0.43 0.47 0.59 0.68 0.80 0.86
+  12% fill: average curve dip 0.36; after moving each block 2 SE against it 0.21 (threshold tau/2 = 0.075 at tau = 0.15)

@@ -1,179 +1,128 @@
 # Testing for Lost-in-the-Middle
 
-CIS 6770 final project. We turn the "lost in the middle" phenomenon (Liu et al., 2024) into a property-testing problem and ask:
+CIS 6770 final project (Jiantang Ma, Rita Wang). The paper is [`paper/main.pdf`](paper/main.pdf); the slides are [`presentation/Testing_for_Lost_in_the_Middle.pptx`](presentation/Testing_for_Lost_in_the_Middle.pptx).
 
-> **Is lost-in-the-middle something that happens on individual inputs, or only something that appears in the average over many inputs?**
+We ask whether "lost in the middle" happens on individual inputs or only in the average over many inputs. For one input, the position curve h(i) is the model's probability of the correct answer when the relevant record sits at position i. We test whether its block-average curve H has a dip in the middle (Tester 2, the binned tester) without learning the whole curve. We run it on Qwen3-1.7B (every position queried) and on a 27B Qwen model through Penn PARCC (the strict, sublinear test).
 
-An averaged accuracy curve cannot answer this: a mixture of inputs that only favour the start and inputs that only favour the end averages to a U shape, even though no single input has a dip. We therefore test each input's position curve on its own, with a sublinear one-sided tester, and compare the per-input rejection rate with the averaged curve.
+## Folder structure
 
-## Formalization
+```
+CIS6770_project/
+├── README.md
+├── .gitignore               ignores cache/, .env, the Colab bundle, LaTeX build files
+├── .env                     PARCC key, LITELLM_API_KEY=... (git-ignored, never commit)
+├── cache/                   cached model answers (git-ignored, see "Cache" below)
+├── logs/                    Slurm job logs (empty; run_cpu_job.sh writes here)
+├── paper/
+│   ├── main.tex, refs.bib   the paper
+│   ├── main.pdf             compiled paper
+│   ├── make_figures.py      draws every figure from results/
+│   └── figures/             fig1–fig5, figA1 (PDF)
+├── presentation/
+│   └── Testing_for_Lost_in_the_Middle.pptx
+├── results/                 every result the paper uses (see the table below)
+│   ├── part0/ … part6/      one folder per experiment part; .json = data, .txt = printed report
+│   └── analysis/            outputs of scripts/analysis/
+└── scripts/
+    ├── common/              shared code
+    │   ├── task.py              the key–value retrieval task (records, prompt, depths)
+    │   ├── value_tokens.py      single-token gold values from the tokenizer
+    │   ├── gold_check.py        rejects unsuitable gold values (not English, copied too easily)
+    │   ├── oracle.py            queries h(i) through PARCC LiteLLM (27B model), with cache
+    │   ├── hf_oracle.py         same interface with Hugging Face on a GPU (small model, Colab)
+    │   ├── tester.py            Tester 1 (point tester, m = ⌈ln(3/δ)/ε⌉ = 21)
+    │   ├── binned_tester.py     Tester 2 (B = ⌈2/ε⌉ blocks, R per block, reject if D̂ ≥ τ/2)
+    │   ├── analysis.py          helpers for Parts 2–6
+    │   ├── paths.py             repository paths and the results writer
+    │   └── english_words.txt    word list used by gold_check.py
+    ├── part0/part0.py           Part 0: Tester 1 on planted curves, no model (curves.py)
+    ├── part1/part1.py           Part 1: calibration, the four measurement gates
+    ├── part2/part2.py           Part 2: Tester 2 on single inputs (--exhaustive or --strict)
+    ├── part3/part3.py           Part 3: single inputs vs the average curve (no model calls)
+    ├── part4/part4.py           Part 4: record swaps, position vs local context
+    ├── part5/part5.py           Part 5: context length summary (no model calls)
+    ├── part6/part6.py           Part 6: cost and subsampling (no model calls)
+    ├── run_all.sh               Parts 2–6 in one go, settings via environment variables
+    ├── analysis/
+    │   ├── small_model_tau.py   Table 2 and Section 6.1–6.2 numbers
+    │   └── inside_dip.py        Section 6.4 numbers (Figure 5)
+    ├── colab/
+    │   ├── small_model_colab.ipynb   runs the small model on a Colab GPU
+    │   ├── run_hf.py                 runs any part with hf_oracle instead of PARCC
+    │   └── BUNDLE_VERSION            version check for the uploaded bundle
+    └── betty/
+        ├── setup_betty.sh       creates the venv on the Betty cluster
+        └── run_cpu_job.sh       Slurm job that retries a command until it finishes
+```
 
-| | |
+## Where each result in the paper comes from
+
+| Paper | File(s) in `results/` |
 |---|---|
-| **Instance** `q` | One long context of `k` items (key–value lines with filler), exactly one of which (the gold item) answers the question at the end. |
-| **Object** | The position curve `h_q : [k] → [0,1]`, `h_q(i) = p_M(a_q \| x_i(q))`: the model's probability of the correct answer when the gold item is moved to slot `i` (other items keep their relative order). |
-| **Query** | One forward pass over the whole context, returning `h_q(i)` exactly (logit access). |
-| **Property P** | `h` is quasi-concave: weakly rises, then weakly falls. Contains flat, primacy (decreasing), recency (increasing) and hump curves; excludes exactly a dip. |
-| **Witness** | A V-triple: slots `i < j < l` with `h(j) ≤ min{h(i), h(l)} − τ`. `h` is quasi-concave iff it has no V-triple (Ex. 1). |
-| **Depth vs. breadth** | `τ` = how deep a dip must be. `ε` = how broad: distance `d_τ(h)` is the fraction of slots that must move by ≥ `τ/2` to remove every dip. |
-| **(ε, τ)-broad V** | Intervals `I₁ < I₂ < I₃`, each with ≥ `εk` slots, with `max_{I₂} h ≤ min_{I₁∪I₃} h − τ`. Implies `d_τ(h) ≥ ε` (Ex. 2). |
+| Section 4.1 (Tester 1 synthetic check: 99.2%, 17%, 99.9%) | `part0/part0_output.txt`, `part0/results.json` |
+| Section 4.2 (Tester 1 rejects flat inputs: 60%, 64%, 94%), Figure 2 | `part1/part1_qwen27b.txt`, `part2/part2_parcc_Qwen_fill0.99*.json`, `part2/part2_qwen27b_*.txt` |
+| Section 5, measurement gates | `part1/part1_qwen1.7b.txt`, `part1/part1_qwen27b.txt` (+ the `.json` files) |
+| Table 1 (latency 0.1 s and 4.5 s, hours to learn a curve) | `part6/part6_qwen1.7b_fill0.12_exact.txt`, `part6/part6_qwen27b_fill0.99.txt` |
+| Table 2, Sections 6.1–6.2, Figure 3 (small model, every position) | `part2/part2_local_qwen3-1.7b_fill{0.03,0.06,0.12,0.25}_exact.json`, `part3/*_exact*`, `analysis/small_model_tau.txt` |
+| Section 6.3, Figure 4a (27B strict test, τ = 0.4, R = 300) | `part2/part2_parcc_Qwen_fill0.99_seeds9012_strict_tau0.4.json`, `part2/part2_qwen27b_zipper_strict_tau0.4.txt` |
+| Section 6.4, Figure 5 (inside the dip) | `analysis/inside_dip.txt` |
+| Section 6.5, Figure 4b (context length) | `part5/part5_qwen1.7b_exact.txt`, `analysis/small_model_tau.txt` |
+| Section 6.6, Table 3 (swaps) | `part4/part4_qwen27b_fill0.99.txt`, `part4/part4_qwen1.7b_fill0.12_exact.txt` (+ `.json`) |
+| Section 6.7 (subsampling: 88%, 95%) | `part6/part6_qwen1.7b_fill0.12_exact.txt` |
 
-### The tester
+File names: `local_qwen3-1.7b` / `qwen1.7b` = small model, `parcc_Qwen` / `qwen27b` = 27B model, `fill` = fraction of the context window used, `exact` = every position queried.
 
-1. Pick `m = ⌈ln(3/δ)/ε⌉` slots uniformly at random from `[k]`.
-2. Query `h` at each (m forward passes).
-3. Sort by position; reject and output the triple if any three form a V-triple with margin `τ`; otherwise accept.
+## Reproduce
 
-**Guarantees (Ex. 3).** One-sided: a quasi-concave curve is never rejected. If `h` has an `(ε, τ)`-broad V, it is rejected with probability ≥ `1 − δ`. With `ε = 0.2, δ = 0.05`: **m = 21 queries, independent of k**, versus `k` queries to learn the whole curve.
-
-**Limit (Ex. 5).** The guarantee covers broad dips, not every curve that is far from P (e.g. an alternating curve is far but has no broad V). An accept means "no broad dip", not "close to P".
-
-### Query complexity (in number of queries)
-
-| Access | Learner (whole curve) | Tester |
-|---|---|---|
-| Exact logits | Θ(k) | O(log(1/δ)/ε) |
-| Sampling only (Ex. 6) | O(k · log(k/δ) / τ²) | O(log(1/δ)/ε · log(m/δ) / τ²) |
-
-## Setup
-
-- **Task:** synthetic key–value retrieval. Keys are distinct random 6-digit numbers; values are common nouns, each a single token (with leading space) for the tokenizer; each slot holds `Key 483920: lantern` plus neutral filler. The assistant turn starts with `The value is`, so the next token is the answer.
-- **Model:** Qwen3-1.7B via `mlx-lm` (32,768-token window, full-vocabulary logits), `enable_thinking=False`. The Week 4 `next_token_probs` is changed to feed the prompt in ~2k-token chunks through a prompt cache and keep only the last position's logits.
-- **Slots vs. length:** `k = 100` is fixed; context length is controlled only by the amount of filler per slot.
-
-### Parameters
-
-| Parameter | Default | Meaning |
-|---|---|---|
-| `k` | 100 | slots per instance |
-| `τ` | 0.1, or set by the jitter gate | how deep a dip must be |
-| `ε` | 0.2 | how broad: each interval covers ≥ `εk` slots |
-| `δ` | 0.05 | failure probability per instance |
-| `m` | 21 | tester queries per instance |
-| `N` | 30–40 | instances per condition (sized from measured query time) |
-| lengths | 2k, 4k, 8k, 16k (+24k) | ≈ 6%, 12%, 25%, 50% (75%) of the window |
-
-## Workflow
-
-Validate the tester offline, gate the setup, then ask the questions.
-
-| Part | Question | What we do | Output | Tier | Status |
-|---|---|---|---|---|---|
-| **0** | Is the tester correct? | Run the tester on 8 planted curves, 1,000 runs each, at `m = 5, 10, 21, 40`. No model. | Rejection-rate table | Core | ✅ done |
-| **1** | Can we trust a single query? | Four gates (below). | Time/query per length, mean `h` per length, jitter, chosen `τ` | Core | ⬜ |
-| **2** | How often does a single input have a dip? | Tester on `N = 40` fresh instances at one length (8k). | Rejection rate + 95% Wilson interval; three witness triples | Core | ⬜ |
-| **3** | Individual inputs or only the average? | Same `N` instances, fixed grid `{1, 10, …, 100}`; average with error bars. | Cell of the 2×2 table below | Core | ⬜ |
-| **4** | Is position the right variable? | 10 instances × 5 gold positions × 5 swaps of two random distractors (never the gold item). | Median `\|Δh\|`, fraction with `\|Δh\| ≥ τ/2` | Full | ⬜ |
-| **5** | Does the effect depend on length? | Repeat Parts 2–3 at each length. | Rejection rate vs. fraction of window | Full | ⬜ |
-| **6** | What does sublinearity buy? | Query all 100 slots for 5 instances per length. | Exact broad-V decision vs. tester; largest `ε`; queries and wall-clock, 21 vs. 100 | Full | ⬜ |
-
-### Part 0 — planted curves (`k = 100, τ = 0.1, ε = 0.2`)
-
-| Curve | m=5 | m=10 | m=21 | m=40 | Expected |
-|---|---|---|---|---|---|
-| Flat | 0 | 0 | 0 | 0 | never rejects |
-| Primacy | 0 | 0 | 0 | 0 | never rejects |
-| Recency | 0 | 0 | 0 | 0 | never rejects |
-| Hump | 0 | 0 | 0 | 0 | never rejects |
-| Broad V | 0.533 | 0.918 | 0.992 | 1.000 | ≥ 0.95 at m = 21 |
-| Narrow V | 0.046 | 0.081 | 0.170 | 0.328 | ≈ 0.19 (only when slot 50 is sampled) |
-| Jagged flat | 0.312 | 0.824 | 0.999 | 1.000 | rejects often: the jitter trap |
-| Mixture, each instance | 0 | 0 | 0 | 0 | never rejects |
-| Mixture, average | 0.621 | 0.934 | 0.999 | 1.000 | has a broad V: the averaging trap |
-
-Jagged flat has range 0.199 but median neighbour difference only 0.060, so `τ = 3 × median = 0.18` would still leave V-triples. In Part 1 we also run the tester on the fully queried gate curves and require a near-zero rejection rate before fixing `τ`.
-
-### Part 1 — gates (must pass before any rejection counts)
-
-1. **Truncation** — assert the number of tokens fed equals the tokenized prompt length (silent truncation can fake a dip).
-2. **Floor / ceiling** — find lengths where the mean of `h` over slots is roughly 0.2–0.8; adjust filler or key similarity otherwise.
-3. **Jitter** — on 3 instances, query all 100 slots; set `τ ≥ 3 × median |h(i+1) − h(i)|`, check it against the noise range, and report it.
-4. **Determinism** — run the same query twice; any difference must be far below `τ`.
-
-### Part 3 — reading the result
-
-| | Many instances rejected | Few instances rejected |
-|---|---|---|
-| **Averaged curve has a broad V** | Lost-in-the-middle happens on individual inputs. | Mixture effect: classify single-instance grid curves as primacy, recency, hump or V. |
-| **Averaged curve has no broad V** | Individual dips sit in different places and cancel in the average. | No effect at this length. |
-
-### Written exercises
-
-| Ex. | Content | Tier |
-|---|---|---|
-| 1 | Quasi-concave ⟺ no V-triple | Core |
-| 2 | Broad V ⟹ `d_τ(h) ≥ ε`; why `τ/2` | Core |
-| 3 | One-sidedness and `m = ⌈ln(3/δ)/ε⌉` | Core |
-| 4 | Averages mislead in both directions | Core |
-| 5 | Alternating curve: far from P but no broad V | Full |
-| 6 | Sample cost without logits (Hoeffding + union bound) | Full |
-
-**Tiers.** Core = Parts 0–3 at one length + Ex. 1–4. Full = add Parts 4–6 + Ex. 5–6. Stretch = run Ex. 6 for real by sampling answers, or repeat Part 3 on Liu et al.'s multi-document QA task.
-
-## Repository layout
-
-```
-scripts/
-  common/          code shared by every part
-    tester.py        tester, exact checks (has_broad_v, is_quasi_concave)
-    task.py          instance generator, move-gold, prompt builder, filler sizing
-    oracle.py        PARCC LiteLLM oracle: prefilled answer, top-20 logprobs, disk cache
-    paths.py         repository paths; save_results(part, ...) -> results/<part>/results.json
-    binned_tester.py block-mean (binned) tester: B blocks, samples per block, decision
-    analysis.py      Wilson interval, robust V check, shape classification (Parts 2-6)
-    value_tokens.py  distinct single-token values from the model's own tokenizer
-  betty/           setup_betty.sh (once), run_vllm_job.sh (Slurm: vLLM + an experiment)
-  part0/           part0.py, curves.py (planted curves)                 [done]
-  part1/           part1.py (gates, dense task), dense_instance.py (one quick instance),
-                   probe_litellm.py, max_context.py; legacy/ = first k=100+filler design
-  part2/           part2.py: binned tester on N fresh instances at one length (B blocks x R positions)
-  part3/           part3.py: per-instance shapes vs the averaged curve, 2x2 cell (no model calls)
-  part4/           part4.py: swap distractors far from / next to the gold record, compare with moving it
-  part5/           part5.py: Part 3 table across lengths (no model calls)
-  part6/           part6.py: cost of learning vs testing, subsampled R, single-position tester (no model calls)
-  run_all.sh       Parts 2-6 in one command
-results/
-  part0/           part0_output.txt, results.json
-  part1/           part1_<model>_<keys>.json and .txt, probe_results.json;
-                   exploration/ (single dense instances), legacy/ (k=100+filler runs)
-  part2/ ... part6/
-cache/             every model answer, per model (git-ignored; makes runs resumable)
-.env               PARCC key (git-ignored)
-```
-
-The tester only calls `h_fn(i)`. Part 0 passes a planted array; from Part 2 on, `h_fn` runs the model. The tester code is identical in both, so Part 0 validates exactly the code used in the experiments.
-
-## Running
-
-Run every script from the repository root.
+Setup (Python 3.10+), from the repository root:
 
 ```bash
-python3 -m venv .venv && source .venv/bin/activate && pip install numpy   # once
-
-python3 scripts/part0/part0.py | tee results/part0/part0_output.txt
-python3 scripts/part1/probe_litellm.py                     # needs LITELLM_API_KEY in .env
-python3 scripts/part1/part1.py --model parcc/Qwen --window 262144 --fills 0.25 0.99 --instances 3
-caffeinate -i bash scripts/run_all.sh 2>&1 | tee results/run_all.log   # Parts 2-6; settings at the top of the script
+pip install numpy matplotlib tokenizers huggingface_hub
+echo "LITELLM_API_KEY=sk-..." > .env      # PARCC key, only needed for the 27B model
 ```
 
-Models (Penn PARCC LiteLLM): `parcc/Qwen` = Qwen3.8-27B (262,144-token window) and `parcc/GLM` = GLM-5.3-NVFP4 (window not published). gpt-oss models are not usable: their first token is always `<|channel|>`.
+The 27B model is reachable only inside the PARCC network (Betty cluster, or Penn VPN). On Betty, `bash scripts/betty/setup_betty.sh` creates the venv and `sbatch scripts/betty/run_cpu_job.sh <command>` runs a command as a job.
 
-## Report must state
+**Part 0 (no model)**
+```bash
+python3 scripts/part0/part0.py | tee results/part0/part0_output.txt
+```
 
-1. The tester's guarantee covers broad dips, not every curve that is far from the property.
-2. Whether the effect lives in individual instances or only in the average (Part 3).
-3. How `τ` was chosen, and the jitter value that justified it.
+**27B model (PARCC)**
+```bash
+# Part 1: gates
+python3 scripts/part1/part1.py --model parcc/Qwen --window 262144 --fills 0.25 0.99 --instances 3 \
+    | tee results/part1/part1_qwen27b.txt
+# Parts 2, 3, 4, 6 at 99% fill (N=20 inputs, R=50, tau=0.15): screen, Figure 2, Table 3, Table 1
+sbatch --export=ALL,N=20 scripts/betty/run_cpu_job.sh bash scripts/run_all.sh
+# Figure 2b input
+python3 scripts/part2/part2.py --model parcc/Qwen --window 262144 --fill 0.99 --seeds 5100 \
+    | tee results/part2/part2_qwen27b_seed5100.txt
+# Section 6.3: the strict test
+python3 scripts/part2/part2.py --model parcc/Qwen --window 262144 --fill 0.99 --seeds 9012 \
+    --strict --tau 0.4 --no-gate4 --tag strict_tau0.4 | tee results/part2/part2_qwen27b_zipper_strict_tau0.4.txt
+```
 
-## Notes: closed-source models (sampling only)
+**Small model (Colab GPU).** Build the bundle, upload it to the notebook `scripts/colab/small_model_colab.ipynb` and run its cells:
+```bash
+zip -r scripts/colab/colab_bundle.zip scripts cache/value_tokens_qwen3.json -x '*__pycache__*'
+```
+The notebook runs these two commands and downloads `results/`:
+```bash
+python3 scripts/colab/run_hf.py scripts/part1/part1.py --model local/qwen3-1.7b --window 32768 \
+    --fills 0.06 0.12 --instances 3 --grid 100 --workers 1
+PY="python3 scripts/colab/run_hf.py" MODEL=local/qwen3-1.7b WINDOW=32768 TAG=qwen1.7b FILL=0.12 N=40 \
+    FILLS5="0.03 0.06 0.25" N5=10 K4=5 VARIANT=exact PART2_ARGS="--exhaustive" bash scripts/run_all.sh
+```
 
-Without logits, a query returns one sampled answer. Options:
-- **Greedy (temperature 0):** redefine `h_q(i) ∈ {0, 1}` (greedy answer correct). Queries are exact again if the API is deterministic; all guarantees and `m = 21` carry over. Requires a determinism gate.
-- **Sampling:** estimate each `h(i)` from `R` samples and reject on `ĥ(j) ≤ min{ĥ(i), ĥ(l)} − τ/2`. Needs `R ≥ 8 ln(2m/δ)/τ²` per slot (≈ 5,400 at `τ = 0.1`); one-sidedness holds only with high probability.
-- **Binned tester (extension):** split `[k]` into `⌈2/ε⌉` bins; each call at a uniformly random slot in a bin is a Bernoulli sample of the bin average. Bin averages of a quasi-concave curve are quasi-concave, and a broad V survives binning. Cost `O((1/ε) log(1/(εδ)) / τ²)`, about 3× fewer calls than the per-slot tester.
+**Analyses and figures (no model calls)**
+```bash
+python3 scripts/analysis/small_model_tau.py    # -> results/analysis/small_model_tau.txt
+python3 scripts/analysis/inside_dip.py         # -> results/analysis/inside_dip.txt (needs cache/)
+python3 paper/make_figures.py                  # -> paper/figures/*.pdf
+cd paper && latexmk -pdf main.tex
+```
 
-## References
+## Cache
 
-- Liu, Lin, Hewitt, Paranjape, Bevilacqua, Petroni, Liang. *Lost in the Middle: How Language Models Use Long Contexts.* TACL 12, 2024.
-- Veseli, Chibane, Toneva, Koller. *Positional Biases Shift as Inputs Approach Context Window Limits.* arXiv 2508.07479, 2025.
-- Newman, Rabinovich, Rajendraprasad, Sohler. *Testing for forbidden order patterns in an array.* SODA 2017.
-- Qwen3-1.7B (MLX) model card.
+Every model answer is cached in `cache/<model>.jsonl` (`cache/parcc_Qwen.jsonl`: about 19.5k answers of the 27B model), so rerunning a command resumes where it stopped and makes no new calls for answers already cached. `cache/value_tokens_qwen3.json` holds the single-token gold values. `cache/` is git-ignored; `inside_dip.py` needs it, everything else in "Analyses and figures" runs from `results/` alone.
