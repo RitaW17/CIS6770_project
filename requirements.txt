@@ -1,3 +1,9 @@
+# All scripts (Parts 0-6, analysis, figures)
 numpy
-requests          # gemma via Ollama
-mlx-lm>=0.24      # Qwen3 via MLX (Apple Silicon only)
+matplotlib
+# 27B model via PARCC LiteLLM, and the tokenizer for the task
+tokenizers
+huggingface_hub
+# Small model on a GPU (Colab already has these)
+torch
+transformers

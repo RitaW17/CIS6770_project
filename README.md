@@ -9,6 +9,7 @@ We ask whether "lost in the middle" happens on individual inputs or only in the 
 ```
 CIS6770_project/
 ├── README.md
+├── requirements.txt         Python packages
 ├── .gitignore               ignores cache/, .env, the Colab bundle, LaTeX build files
 ├── .env                     PARCC key, LITELLM_API_KEY=... (git-ignored, never commit)
 ├── cache/                   cached model answers (git-ignored, see "Cache" below)
@@ -77,7 +78,7 @@ File names: `local_qwen3-1.7b` / `qwen1.7b` = small model, `parcc_Qwen` / `qwen2
 Setup (Python 3.10+), from the repository root:
 
 ```bash
-pip install numpy matplotlib tokenizers huggingface_hub
+pip install -r requirements.txt           # torch/transformers only for the small model (Colab has them)
 echo "LITELLM_API_KEY=sk-..." > .env      # PARCC key, only needed for the 27B model
 ```
 
